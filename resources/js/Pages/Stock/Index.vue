@@ -26,6 +26,11 @@ const can = computed(() => usePage().props.can);
                 <span class="font-semibold">Penerimaan</span>
             </Link>
         </nav>
+        <Link v-if="can['lihat-stok-telur']" href="/stok-telur" class="surface flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-stone-50">
+            <Icon name="egg" class="size-5 text-stone-700" />
+            <span class="flex-1 font-semibold">Stok telur per grade</span>
+            <Icon name="chevron-right" class="size-5 text-stone-500" />
+        </Link>
 
         <ul v-if="items.length" class="surface divide-y divide-stone-200 overflow-hidden">
             <li v-for="item in items" :key="item.id">

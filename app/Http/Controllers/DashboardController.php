@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Enums\DocumentStatus;
+use App\Enums\EggGrade;
 use App\Enums\MovementType;
+use App\Models\EggProduction;
 use App\Models\FeedItem;
 use App\Models\FeedReceipt;
 use App\Models\FeedUsage;
 use App\Models\FlockCycle;
 use App\Models\FlockMovement;
 use App\Models\House;
+use App\Services\EggInventoryService;
 use App\Services\FeedInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,7 +22,7 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, FeedInventoryService $inventory): Response
+    public function __invoke(Request $request, FeedInventoryService $inventory, EggInventoryService $eggInventory): Response
     {
         $today = Carbon::today();
         $monthStart = $today->copy()->startOfMonth();
@@ -45,14 +48,16 @@ class DashboardController extends Controller
             ->where('status', '!=', DocumentStatus::Cancelled)
             ->pluck('house_id')->filter()->unique();
 
-        $housesToReport = House::where('is_active', true)
-            ->whereHas('activeCycles')
-            ->orderBy('code')->get()
-            ->map(fn (House $h): array => [
-                'id' => $h->id,
-                'name' => $h->name,
-                'reported' => $reportedHouseIds->contains($h->id),
-            ]);
+        $activeHouses = House::where('is_active', true)->whereHas('activeCycles')->orderBy('code')->get();
+        $housesToReport = $activeHouses->map(fn (House $h): array => [
+            'id' => $h->id,
+            'name' => $h->name,
+            'reported' => $reportedHouseIds->contains($h->id),
+        ]);
+
+        $productionsToday = EggProduction::whereDate('production_date', $today)->where('status', '!=', DocumentStatus::Cancelled)->get();
+        $productionYesterday = EggProduction::whereDate('production_date', $today->copy()->subDay())->where('status', '!=', DocumentStatus::Cancelled)->get();
+        $eggStock = $eggInventory->stock();
 
         return Inertia::render('Dashboard', [
             'today' => $today->toDateString(),
@@ -75,6 +80,21 @@ class DashboardController extends Controller
                 'receipts' => FeedReceipt::where('status', DocumentStatus::Draft)->count(),
             ],
             'housesToReport' => $housesToReport,
+            'eggs' => [
+                'today' => $productionsToday->sum(fn (EggProduction $p): int => $p->total()),
+                'yesterday' => $productionYesterday->sum(fn (EggProduction $p): int => $p->total()),
+                'pending' => EggProduction::where('status', DocumentStatus::Draft)->count(),
+                'stock' => collect(EggGrade::cases())->map(fn (EggGrade $g): array => [
+                    'value' => $g->value,
+                    'label' => $g->label(),
+                    'quantity' => $eggStock[$g->value],
+                ]),
+                'houses' => $activeHouses->map(fn (House $h): array => [
+                    'id' => $h->id,
+                    'name' => $h->name,
+                    'reported' => $productionsToday->contains('house_id', $h->id),
+                ]),
+            ],
         ]);
     }
 }

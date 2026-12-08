@@ -33,6 +33,13 @@ final class Abilities
             'lihat-stok' => [Role::Supervisor, Role::PetugasGudang, Role::PetugasKandang],
             'lihat-biaya' => [Role::Supervisor],
 
+            'lihat-produksi-telur' => [Role::Supervisor, Role::PetugasKandang, Role::PetugasPenjualan],
+            'kelola-produksi-telur' => [Role::Supervisor, Role::PetugasKandang],
+            'posting-produksi-telur' => [Role::Supervisor],
+            'batal-produksi-telur-diposting' => [Role::Supervisor],
+            'lihat-stok-telur' => [Role::Supervisor, Role::PetugasKandang, Role::PetugasGudang, Role::PetugasPenjualan],
+            'catat-stok-telur' => [Role::Supervisor, Role::PetugasGudang],
+
             'lihat-master' => [Role::Supervisor, Role::PetugasGudang, Role::PetugasKandang],
             'kelola-master' => [],
             'kelola-vendor' => [Role::PetugasGudang],

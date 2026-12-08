@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EggProductionController;
+use App\Http\Controllers\EggStockController;
 use App\Http\Controllers\FeedReceiptController;
 use App\Http\Controllers\FeedUsageController;
 use App\Http\Controllers\FlockCycleController;
@@ -69,6 +71,25 @@ Route::middleware(['auth', 'app.user'])->group(function () {
     Route::middleware('can:lihat-stok')->group(function () {
         Route::get('/stok', [StockController::class, 'index'])->name('stok.index');
         Route::get('/stok/{item}', [StockController::class, 'show'])->name('stok.show');
+    });
+
+    // Produksi telur harian
+    Route::middleware('can:lihat-produksi-telur')->group(function () {
+        Route::get('/produksi-telur', [EggProductionController::class, 'index'])->name('produksi-telur.index');
+        Route::get('/produksi-telur/baru', [EggProductionController::class, 'create'])->middleware('can:kelola-produksi-telur')->name('produksi-telur.create');
+        Route::post('/produksi-telur', [EggProductionController::class, 'store'])->middleware('can:kelola-produksi-telur')->name('produksi-telur.store');
+        Route::get('/produksi-telur/{production}', [EggProductionController::class, 'show'])->name('produksi-telur.show');
+        Route::get('/produksi-telur/{production}/ubah', [EggProductionController::class, 'edit'])->middleware('can:kelola-produksi-telur')->name('produksi-telur.edit');
+        Route::put('/produksi-telur/{production}', [EggProductionController::class, 'update'])->middleware('can:kelola-produksi-telur')->name('produksi-telur.update');
+        Route::post('/produksi-telur/{production}/posting', [EggProductionController::class, 'post'])->middleware('can:posting-produksi-telur')->name('produksi-telur.posting');
+        Route::post('/produksi-telur/{production}/batal', [EggProductionController::class, 'cancel'])->name('produksi-telur.batal');
+    });
+
+    // Stok telur
+    Route::middleware('can:lihat-stok-telur')->group(function () {
+        Route::get('/stok-telur', [EggStockController::class, 'index'])->name('stok-telur.index');
+        Route::get('/stok-telur/catat', [EggStockController::class, 'create'])->middleware('can:catat-stok-telur')->name('stok-telur.create');
+        Route::post('/stok-telur', [EggStockController::class, 'store'])->middleware('can:catat-stok-telur')->name('stok-telur.store');
     });
 
     // Master data

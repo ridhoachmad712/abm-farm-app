@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Toaster, toast } from 'vue-sonner';
 import 'vue-sonner/style.css';
-import { Bird, Boxes, ChevronRight, ClipboardList, HeartCrack, House, LayoutGrid, PackagePlus, Plus, Users } from '@lucide/vue';
+import { Bird, Boxes, ChevronRight, CircleMinus, ClipboardList, Egg, HeartCrack, House, LayoutGrid, PackagePlus, Plus, Users } from '@lucide/vue';
 import BottomSheet from '../Components/BottomSheet.vue';
 
 const page = usePage();
@@ -14,14 +14,21 @@ const nav = computed(() => [
     { href: '/', label: 'Beranda', icon: House, match: (u) => u === '/' || u.startsWith('/?') },
     can.value['lihat-populasi'] && { href: '/siklus', label: 'Populasi', icon: Users, match: (u) => u.startsWith('/siklus') || u.startsWith('/mutasi') },
     { fab: true },
-    can.value['lihat-stok'] && { href: '/stok', label: 'Stok', icon: Boxes, match: (u) => u.startsWith('/stok') || u.startsWith('/penerimaan') || u.startsWith('/pemakaian') },
+    (can.value['lihat-stok'] || can.value['lihat-stok-telur']) && {
+        href: can.value['lihat-stok'] ? '/stok' : '/stok-telur',
+        label: 'Stok',
+        icon: Boxes,
+        match: (u) => ['/stok', '/penerimaan', '/pemakaian', '/produksi-telur'].some((p) => u.startsWith(p)),
+    },
     { href: '/menu', label: 'Menu', icon: LayoutGrid, match: (u) => u.startsWith('/menu') || u.startsWith('/master') },
 ].filter(Boolean));
 
 const quickActions = computed(() => [
+    can.value['kelola-produksi-telur'] && { href: '/produksi-telur/baru', icon: Egg, title: 'Produksi telur', text: 'Catat telur hari ini per grade' },
     can.value['kelola-pemakaian'] && { href: '/pemakaian/baru', icon: ClipboardList, title: 'Laporan pemakaian pakan', text: 'Catat realisasi pakan hari ini' },
     can.value['catat-mutasi'] && { href: '/siklus', icon: HeartCrack, title: 'Kematian atau afkir', text: 'Pilih siklus, lalu catat mutasi' },
     can.value['kelola-penerimaan'] && { href: '/penerimaan/baru', icon: PackagePlus, title: 'Penerimaan pakan', text: 'Catat pakan yang datang dari vendor' },
+    can.value['catat-stok-telur'] && { href: '/stok-telur/catat', icon: CircleMinus, title: 'Telur keluar atau penyesuaian', text: 'Rusak, pemakaian internal, hitung ulang' },
     can.value['kelola-siklus'] && { href: '/siklus/baru', icon: Bird, title: 'Check-in ayam', text: 'Ayam baru masuk kandang' },
 ].filter(Boolean));
 

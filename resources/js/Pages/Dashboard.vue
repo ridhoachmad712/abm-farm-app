@@ -1,11 +1,11 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ChevronRight, CircleCheck, Clock, Inbox, TriangleAlert, ClipboardList } from '@lucide/vue';
-import { Progress } from '@/Components/ui/progress';
+import { ChevronRight, ClipboardList, Egg, Inbox, TriangleAlert } from '@lucide/vue';
+import DailyReportCard from '../Components/DailyReportCard.vue';
 import StatTile from '../Components/StatTile.vue';
 import StatusBadge from '../Components/StatusBadge.vue';
-import { dateLong, num, qty, rpShort } from '../lib/format';
+import { dateLong, eggs as eggCount, num, pct, qty, rpShort } from '../lib/format';
 
 /**
  * Beranda menjawab satu pertanyaan: "apa yang harus saya kerjakan hari ini?".
@@ -17,6 +17,7 @@ const props = defineProps({
     feed: Object,
     pending: Object,
     housesToReport: Array,
+    eggs: Object,
 });
 
 const page = usePage();
@@ -26,14 +27,14 @@ const greeting = computed(() => {
     const h = new Date().getHours();
     return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
 });
-const unreported = computed(() => props.housesToReport.filter((h) => !h.reported));
-const reportedCount = computed(() => props.housesToReport.length - unreported.value.length);
-const reportedPct = computed(() => (props.housesToReport.length ? Math.round((reportedCount.value / props.housesToReport.length) * 100) : 100));
+const perTray = computed(() => page.props.farm.eggs_per_tray);
+const eggChange = computed(() => (props.eggs.yesterday ? ((props.eggs.today - props.eggs.yesterday) / props.eggs.yesterday) * 100 : null));
 
 const attention = computed(() =>
     [
         props.pending.usages && can.value['lihat-pemakaian'] && { href: '/pemakaian?status=draft', icon: ClipboardList, text: `${props.pending.usages} pemakaian menunggu posting`, danger: false },
         props.pending.receipts && can.value['lihat-penerimaan'] && { href: '/penerimaan?status=draft', icon: Inbox, text: `${props.pending.receipts} penerimaan menunggu posting`, danger: false },
+        props.eggs.pending && can.value['lihat-produksi-telur'] && { href: '/produksi-telur?status=draft', icon: Egg, text: `${props.eggs.pending} laporan produksi telur menunggu posting`, danger: false },
         props.feed.low_count && { href: '/stok', icon: TriangleAlert, text: `${props.feed.low_count} bahan di bawah stok minimum`, danger: true },
     ].filter(Boolean),
 );
@@ -61,27 +62,8 @@ const attention = computed(() =>
 
     <div class="flex flex-col gap-4 px-4">
         <!-- Tugas utama hari ini -->
-        <section v-if="can['kelola-pemakaian'] && housesToReport.length" class="surface p-4" aria-labelledby="report-title">
-            <div class="flex items-center gap-3">
-                <component :is="unreported.length ? Clock : CircleCheck" class="size-6 shrink-0" :class="unreported.length ? 'text-amber-700' : 'text-emerald-700'" aria-hidden="true" />
-                <div class="flex-1">
-                    <h2 id="report-title" class="font-semibold">Laporan pakan hari ini</h2>
-                    <p class="text-sm text-stone-600">{{ reportedCount }} dari {{ housesToReport.length }} kandang sudah melapor</p>
-                </div>
-            </div>
-            <Progress :model-value="reportedPct" class="mt-3 h-2 bg-stone-200" :class="unreported.length ? '[&>*]:bg-amber-600' : '[&>*]:bg-emerald-700'" :aria-label="`${reportedPct}% kandang sudah melapor`" />
-            <div v-if="unreported.length" class="mt-4 flex flex-col gap-2">
-                <Link
-                    v-for="h in unreported"
-                    :key="h.id"
-                    :href="`/pemakaian/baru?house_id=${h.id}`"
-                    class="flex min-h-12 items-center justify-between rounded-xl bg-brand-700 px-4 font-semibold text-white transition-colors active:bg-brand-800"
-                >
-                    Isi laporan {{ h.name }}
-                    <ChevronRight class="size-5" aria-hidden="true" />
-                </Link>
-            </div>
-        </section>
+        <DailyReportCard v-if="can['kelola-produksi-telur'] && eggs.houses.length" title="Laporan telur hari ini" :houses="eggs.houses" create-href="/produksi-telur/baru" />
+        <DailyReportCard v-if="can['kelola-pemakaian'] && housesToReport.length" title="Laporan pakan hari ini" :houses="housesToReport" create-href="/pemakaian/baru" />
 
         <!-- Perlu ditindak -->
         <section v-if="attention.length" class="surface overflow-hidden" aria-labelledby="attention-title">
@@ -108,9 +90,30 @@ const attention = computed(() =>
                 :hint="`Bulan ini ${num(population.dead_month, 0)} ekor`"
                 :tone="population.dead_today > 0 ? 'danger' : 'default'"
             />
+            <StatTile
+                v-if="can['lihat-produksi-telur']"
+                label="Telur hari ini"
+                icon="egg"
+                :value="num(eggs.today, 0)"
+                :hint="eggChange !== null ? `butir, ${pct(eggChange, 1)} dari kemarin` : 'butir'"
+            />
             <StatTile v-if="feed.stock_value !== null" label="Nilai stok pakan" icon="banknotes" :value="rpShort(feed.stock_value)" hint="Metode FIFO" />
             <StatTile v-if="feed.cost_month !== null" label="Biaya pakan" icon="calculator" :value="rpShort(feed.cost_month)" hint="Bulan ini, sudah diposting" />
         </div>
+
+        <!-- Stok telur -->
+        <section v-if="can['lihat-stok-telur']" class="surface overflow-hidden" aria-labelledby="egg-stock-title">
+            <div class="flex items-center justify-between px-4 pt-4 pb-1">
+                <h2 id="egg-stock-title" class="font-semibold">Stok telur</h2>
+                <Link href="/stok-telur" class="flex min-h-11 items-center text-sm font-semibold text-brand-800 underline-offset-4 active:underline">Lihat semua</Link>
+            </div>
+            <ul class="divide-y divide-stone-200">
+                <li v-for="s in eggs.stock" :key="s.value" class="flex items-center justify-between gap-3 px-4 py-3">
+                    <p class="font-medium">{{ s.label }}</p>
+                    <span class="font-semibold tabular-nums">{{ eggCount(s.quantity, perTray) }}</span>
+                </li>
+            </ul>
+        </section>
 
         <!-- Stok pakan -->
         <section v-if="can['lihat-stok']" class="surface overflow-hidden" aria-labelledby="stock-title">

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\EggProduction;
 use App\Models\FeedReceipt;
 use App\Models\FeedUsage;
 use App\Models\FlockCycle;
@@ -58,12 +59,16 @@ class AppAccessTest extends TestCase
         $posted = FeedUsage::where('status', 'diposting')->first();
         $draft = FeedUsage::where('status', 'draft')->first();
         $user = User::first();
+        $egg = EggProduction::where('status', 'diposting')->firstOrFail();
+        $eggDraft = EggProduction::where('status', 'draft')->firstOrFail();
 
         $urls = [
             '/', '/menu', '/siklus', '/siklus/baru', "/siklus/{$cycle->id}", "/siklus/{$cycle->id}/ubah", '/mutasi',
             '/penerimaan', '/penerimaan/baru', "/penerimaan/{$receipt->id}",
             '/pemakaian', '/pemakaian/baru', "/pemakaian/{$posted->id}", "/pemakaian/{$draft->id}/ubah",
             '/stok', '/stok/1',
+            '/produksi-telur', '/produksi-telur/baru', "/produksi-telur/{$egg->id}", "/produksi-telur/{$eggDraft->id}/ubah",
+            '/stok-telur', '/stok-telur/catat',
             '/master/kandang', '/master/kandang/baru', '/master/kandang/1/ubah',
             '/master/bahan', '/master/bahan/baru', '/master/bahan/1/ubah',
             '/master/formulasi', '/master/formulasi/baru', '/master/formulasi/1/ubah',

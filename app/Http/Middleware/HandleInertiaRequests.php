@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\Role;
 use App\Support\Abilities;
+use App\Support\EggCount;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -32,6 +33,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'can' => fn () => Abilities::forUser($user),
+            'farm' => ['eggs_per_tray' => EggCount::perTray()],
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

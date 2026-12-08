@@ -12,6 +12,7 @@ import {
     CircleX,
     ClipboardList,
     Clock,
+    Egg,
     FileText,
     FlaskConical,
     HeartCrack,
@@ -70,6 +71,7 @@ const icons = {
     list: List,
     key: KeyRound,
     banknotes: Banknote,
+    egg: Egg,
 };
 
 const props = defineProps({

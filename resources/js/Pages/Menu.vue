@@ -23,6 +23,13 @@ const groups = computed(() =>
             ],
         },
         {
+            title: 'Telur',
+            links: [
+                can.value['lihat-produksi-telur'] && { href: '/produksi-telur', icon: 'egg', title: 'Produksi telur harian' },
+                can.value['lihat-stok-telur'] && { href: '/stok-telur', icon: 'cube', title: 'Stok telur per grade' },
+            ],
+        },
+        {
             title: 'Master data',
             links: [
                 can.value['lihat-master'] && { href: '/master/kandang', icon: 'barn', title: 'Kandang' },

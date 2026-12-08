@@ -101,5 +101,7 @@ class DemoDataSeeder extends Seeder
                 $inv->postUsage($usage, $gudang);
             }
         }
+
+        $this->call(EggDemoSeeder::class);
     }
 }

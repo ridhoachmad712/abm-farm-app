@@ -59,3 +59,20 @@ export function today() {
     const pad = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+/**
+ * Telur disimpan dalam butir, ditampilkan sebagai rak penuh plus sisa butir.
+ * 1000, 30 → "33 rak + 10 butir"; 300 → "10 rak"; 12 → "12 butir"
+ */
+export function eggs(value, perTray = 30) {
+    if (value === null || value === undefined || value === '') return '-';
+    const v = Math.trunc(Number(value));
+    const sign = v < 0 ? '-' : '';
+    const abs = Math.abs(v);
+    const trays = Math.floor(abs / perTray);
+    const rest = abs % perTray;
+    const parts = [];
+    if (trays > 0) parts.push(`${nf(0).format(trays)} rak`);
+    if (rest > 0 || trays === 0) parts.push(`${nf(0).format(rest)} butir`);
+    return sign + parts.join(' + ');
+}
