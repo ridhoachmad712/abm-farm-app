@@ -7,6 +7,7 @@ import TextInput from '../../Components/TextInput.vue';
 import SelectInput from '../../Components/SelectInput.vue';
 import TextArea from '../../Components/TextArea.vue';
 import Btn from '../../Components/Btn.vue';
+import SubmitBar from '../../Components/SubmitBar.vue';
 import Icon from '../../Components/Icon.vue';
 import { rp, today } from '../../lib/format';
 
@@ -73,10 +74,12 @@ const submit = () => (editing.value ? form.put(`/penerimaan/${props.receipt.id}`
 
         <TextArea v-model="form.notes" label="Catatan" :rows="2" :error="form.errors.notes" />
 
-        <div class="sticky bottom-28 z-10 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-stone-200">
-            <div class="mb-2 flex justify-between text-sm"><span class="text-stone-600">Total nilai</span><b class="tabular-nums">{{ rp(total) }}</b></div>
-            <Btn type="submit" block :loading="form.processing">{{ editing ? 'Simpan perubahan' : 'Simpan sebagai draft' }}</Btn>
-            <p class="mt-1.5 text-center text-xs text-stone-600">Stok bertambah setelah penerimaan diposting.</p>
-        </div>
+        <SubmitBar
+            summary-label="Total nilai"
+            :summary-value="rp(total)"
+            :label="editing ? 'Simpan perubahan' : 'Simpan draft'"
+            :loading="form.processing"
+            note="Stok bertambah setelah penerimaan diposting."
+        />
     </form>
 </template>

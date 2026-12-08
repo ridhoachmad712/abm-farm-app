@@ -135,6 +135,8 @@
     padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* pt-safe/pb-safe mengisi padding-top/bottom. Jangan digabung dengan pt-*/pb-*/py-* pada elemen yang sama:
+   salah satunya akan tertimpa. Beri jarak tambahan di elemen dalam. */
 @utility pt-safe {
     padding-top: env(safe-area-inset-top);
 }

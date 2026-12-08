@@ -13,8 +13,11 @@ createInertiaApp({
         if (!page) {
             throw new Error(`Halaman tidak ditemukan: ${name}`);
         }
-        // Semua halaman memakai layout aplikasi, kecuali yang menetapkan sendiri (mis. login).
-        page.default.layout ??= AppLayout;
+        // Semua halaman memakai layout aplikasi, kecuali yang menetapkan sendiri.
+        // layout: null (mis. login) berarti tanpa layout, jadi hanya undefined yang diisi.
+        if (page.default.layout === undefined) {
+            page.default.layout = AppLayout;
+        }
         return page;
     },
     setup({ el, App, props, plugin }) {

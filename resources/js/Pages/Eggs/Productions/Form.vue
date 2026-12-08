@@ -6,7 +6,7 @@ import Card from '../../../Components/Card.vue';
 import TextInput from '../../../Components/TextInput.vue';
 import SelectInput from '../../../Components/SelectInput.vue';
 import TextArea from '../../../Components/TextArea.vue';
-import Btn from '../../../Components/Btn.vue';
+import SubmitBar from '../../../Components/SubmitBar.vue';
 import EggComposition from '../../../Components/EggComposition.vue';
 import { date, eggs, num, pct, today } from '../../../lib/format';
 
@@ -43,7 +43,8 @@ const saleable = computed(() => n(form.grade_a) + n(form.grade_b) + n(form.grade
 const grades = computed(() => fields.map((f) => ({ value: f.value, label: f.label, quantity: n(form[f.key]) })));
 
 const house = computed(() => props.houses.find((h) => h.id === Number(form.house_id)));
-const henDay = computed(() => (house.value?.population ? (total.value / house.value.population) * 100 : null));
+// Angka turunan baru berarti setelah ada isian; sebelum itu tampil "-", bukan 0% atau -100%.
+const henDay = computed(() => (total.value && house.value?.population ? (total.value / house.value.population) * 100 : null));
 
 /** Laporan kandang yang sama pada hari sebelumnya, untuk perbandingan. */
 const previous = computed(() => {
@@ -54,7 +55,7 @@ const previous = computed(() => {
     const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     return props.recent.find((r) => r.house_id === Number(form.house_id) && r.date === key && r.id !== props.production?.id) ?? null;
 });
-const change = computed(() => (previous.value?.total ? ((total.value - previous.value.total) / previous.value.total) * 100 : null));
+const change = computed(() => (total.value && previous.value?.total ? ((total.value - previous.value.total) / previous.value.total) * 100 : null));
 
 const submit = () => (editing.value ? form.put(`/produksi-telur/${props.production.id}`) : form.post('/produksi-telur'));
 </script>
@@ -124,9 +125,13 @@ const submit = () => (editing.value ? form.put(`/produksi-telur/${props.producti
 
         <TextArea v-model="form.notes" label="Catatan" :rows="2" :error="form.errors.notes" />
 
-        <div class="sticky bottom-28 z-10 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-stone-200">
-            <Btn type="submit" block :loading="form.processing" :disabled="total === 0">{{ editing ? 'Simpan perubahan' : 'Simpan sebagai draft' }}</Btn>
-            <p class="mt-1.5 text-center text-xs text-stone-600">Stok telur bertambah setelah laporan diposting Supervisor.</p>
-        </div>
+        <SubmitBar
+            summary-label="Total produksi"
+            :summary-value="`${num(total, 0)} butir`"
+            :label="editing ? 'Simpan perubahan' : 'Simpan draft'"
+            :loading="form.processing"
+            :disabled="total === 0"
+            note="Stok telur bertambah setelah laporan diposting Supervisor."
+        />
     </form>
 </template>

@@ -7,6 +7,7 @@ import TextInput from '../../Components/TextInput.vue';
 import SelectInput from '../../Components/SelectInput.vue';
 import TextArea from '../../Components/TextArea.vue';
 import Btn from '../../Components/Btn.vue';
+import SubmitBar from '../../Components/SubmitBar.vue';
 import Icon from '../../Components/Icon.vue';
 import { num, pct, qty, today } from '../../lib/format';
 
@@ -112,21 +113,27 @@ const submit = () => (editing.value ? form.put(`/pemakaian/${props.usage.id}`) :
             </div>
         </Card>
 
-        <section class="surface flex items-center gap-3 bg-stone-50 p-4" aria-live="polite" aria-label="Target pakan">
-            <Icon name="calculator" class="size-7 shrink-0 text-stone-700" />
-            <div class="flex-1 text-sm">
-                <p v-if="target.loading" class="text-stone-700">Menghitung target…</p>
-                <template v-else-if="target.failed">
+        <section class="surface bg-stone-50 p-4" aria-live="polite" aria-label="Target pakan">
+            <div class="flex items-start gap-3">
+                <Icon name="calculator" class="mt-0.5 size-6 shrink-0 text-stone-700" />
+                <p v-if="target.loading" class="flex-1 text-sm text-stone-700">Menghitung target…</p>
+                <div v-else-if="target.failed" class="flex-1 text-sm">
                     <p class="font-semibold text-red-700">Target gagal dihitung.</p>
                     <p class="text-stone-700">Periksa koneksi, lalu coba lagi. Laporan tetap bisa diisi manual.</p>
-                </template>
-                <template v-else>
-                    <p><span class="text-stone-600">Populasi acuan</span> <b>{{ target.population !== null ? num(target.population, 0) + ' ekor' : '-' }}</b></p>
-                    <p><span class="text-stone-600">Target total</span> <b>{{ target.total_kg !== null ? qty(target.total_kg) : 'pilih formulasi' }}</b></p>
-                </template>
+                </div>
+                <dl v-else class="grid flex-1 grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <dt class="text-stone-600">Populasi acuan</dt>
+                        <dd class="font-semibold tabular-nums">{{ target.population !== null ? num(target.population, 0) + ' ekor' : '-' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-stone-600">Target total</dt>
+                        <dd class="font-semibold tabular-nums">{{ target.total_kg !== null ? qty(target.total_kg) : 'Pilih formulasi' }}</dd>
+                    </div>
+                </dl>
             </div>
-            <Btn v-if="target.failed" size="sm" variant="secondary" @click="loadTarget">Coba lagi</Btn>
-            <Btn v-else size="sm" variant="secondary" :disabled="target.loading || target.total_kg === null" @click="fillWithTarget">Isi sesuai target</Btn>
+            <Btn v-if="target.failed" size="sm" variant="secondary" block class="mt-3" @click="loadTarget">Coba lagi</Btn>
+            <Btn v-else size="sm" variant="secondary" block class="mt-3" :disabled="target.loading || target.total_kg === null" @click="fillWithTarget">Isi sesuai target</Btn>
         </section>
 
         <p v-if="form.errors.lines" class="text-sm text-red-700">{{ form.errors.lines }}</p>
@@ -173,13 +180,13 @@ const submit = () => (editing.value ? form.put(`/pemakaian/${props.usage.id}`) :
 
         <TextArea v-model="form.notes" label="Catatan" :rows="2" :error="form.errors.notes" />
 
-        <div class="sticky bottom-28 z-10 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-stone-200">
-            <div class="mb-2 flex justify-between text-sm">
-                <span class="text-stone-600">Total aktual</span>
-                <b class="tabular-nums">{{ qty(totalActual) }}</b>
-            </div>
-            <Btn type="submit" block :loading="form.processing" :disabled="!form.lines.length">{{ editing ? 'Simpan perubahan' : 'Simpan sebagai draft' }}</Btn>
-            <p class="mt-1.5 text-center text-xs text-stone-600">Stok berkurang setelah laporan diposting.</p>
-        </div>
+        <SubmitBar
+            summary-label="Total aktual"
+            :summary-value="qty(totalActual)"
+            :label="editing ? 'Simpan perubahan' : 'Simpan draft'"
+            :loading="form.processing"
+            :disabled="!form.lines.length"
+            note="Stok berkurang setelah laporan diposting."
+        />
     </form>
 </template>

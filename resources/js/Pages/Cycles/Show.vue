@@ -84,7 +84,7 @@ const toneText = { success: 'text-emerald-700', danger: 'text-red-700', warning:
         </section>
 
         <div v-if="active && can['catat-mutasi']" class="grid grid-cols-2 gap-3">
-            <Btn variant="danger-soft" @click="sheet = 'mutasi'"><Icon name="minus-circle" class="size-5" /> Mati atau afkir</Btn>
+            <Btn variant="danger-soft" @click="sheet = 'mutasi'"><Icon name="minus-circle" class="size-5" /> Mati/afkir</Btn>
             <Btn variant="secondary" @click="sheet = 'pindah'"><Icon name="transfer" class="size-5" /> Pindah</Btn>
         </div>
 

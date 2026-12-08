@@ -43,8 +43,8 @@ const attention = computed(() =>
 <template>
     <Head title="Beranda" />
 
-    <header class="pt-safe px-4 pt-6 pb-4">
-        <div class="flex items-center justify-between gap-3">
+    <header class="pt-safe">
+        <div class="flex items-center justify-between gap-3 px-4 pt-8 pb-5">
             <div class="min-w-0">
                 <p class="text-sm text-stone-600">{{ greeting }}, {{ dateLong(today) }}</p>
                 <h1 class="truncate text-2xl font-bold">{{ user.name }}</h1>
@@ -81,6 +81,14 @@ const attention = computed(() =>
 
         <!-- Angka ringkas -->
         <div class="grid grid-cols-2 gap-3">
+            <StatTile
+                v-if="can['lihat-produksi-telur']"
+                class="col-span-2"
+                label="Telur hari ini"
+                icon="egg"
+                :value="`${num(eggs.today, 0)} butir`"
+                :hint="`${eggCount(eggs.today, perTray)}${eggChange !== null ? `, ${pct(eggChange, 1)} dari kemarin` : ''}`"
+            />
             <StatTile v-if="can['lihat-populasi']" label="Populasi aktif" icon="users" :value="num(population.total, 0)" :hint="`ekor, ${population.cycles} siklus`" />
             <StatTile
                 v-if="can['lihat-populasi']"
@@ -89,13 +97,6 @@ const attention = computed(() =>
                 :value="num(population.dead_today, 0)"
                 :hint="`Bulan ini ${num(population.dead_month, 0)} ekor`"
                 :tone="population.dead_today > 0 ? 'danger' : 'default'"
-            />
-            <StatTile
-                v-if="can['lihat-produksi-telur']"
-                label="Telur hari ini"
-                icon="egg"
-                :value="num(eggs.today, 0)"
-                :hint="eggChange !== null ? `butir, ${pct(eggChange, 1)} dari kemarin` : 'butir'"
             />
             <StatTile v-if="feed.stock_value !== null" label="Nilai stok pakan" icon="banknotes" :value="rpShort(feed.stock_value)" hint="Metode FIFO" />
             <StatTile v-if="feed.cost_month !== null" label="Biaya pakan" icon="calculator" :value="rpShort(feed.cost_month)" hint="Bulan ini, sudah diposting" />

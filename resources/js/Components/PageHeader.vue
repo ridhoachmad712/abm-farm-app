@@ -11,7 +11,7 @@ defineProps({
 
 <template>
     <header class="pt-safe sticky top-0 z-30 border-b border-stone-200 bg-stone-100">
-        <div class="flex min-h-16 items-center gap-3 px-4 py-2.5">
+        <div class="flex min-h-18 items-center gap-3 px-4 pt-4 pb-3">
             <Link
                 v-if="back"
                 :href="back"

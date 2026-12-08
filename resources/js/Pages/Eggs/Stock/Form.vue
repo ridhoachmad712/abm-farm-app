@@ -58,7 +58,7 @@ const submit = () => form.post('/stok-telur');
                     </div>
                     <p v-if="form.errors.grade" class="mt-1 text-sm text-red-700">{{ form.errors.grade }}</p>
                 </fieldset>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col gap-3">
                     <SelectInput v-model="form.type" label="Jenis" :options="types" :allow-empty="false" :error="form.errors.type" required />
                     <TextInput v-model="form.movement_date" label="Tanggal" type="date" :max="today()" :error="form.errors.movement_date" required />
                 </div>
