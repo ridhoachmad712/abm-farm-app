@@ -102,6 +102,6 @@ class DemoDataSeeder extends Seeder
             }
         }
 
-        $this->call(EggDemoSeeder::class);
+        $this->call([EggDemoSeeder::class, SalesDemoSeeder::class]);
     }
 }

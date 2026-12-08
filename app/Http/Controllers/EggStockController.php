@@ -21,7 +21,7 @@ class EggStockController extends Controller
         $grade = EggGrade::tryFrom($request->string('grade')->toString());
         $stock = $this->inventory->stock();
 
-        $movements = EggMovement::with(['production.house', 'creator'])
+        $movements = EggMovement::with(['production.house', 'sale.customer', 'creator'])
             ->when($grade, fn ($q) => $q->where('grade', $grade))
             ->orderByDesc('movement_date')->orderByDesc('id')
             ->paginate(25)->withQueryString()
@@ -33,8 +33,16 @@ class EggStockController extends Controller
                 'type' => $m->type->value,
                 'type_label' => $m->type->label(),
                 'quantity' => $m->quantity,
-                'production_id' => $m->egg_production_id,
-                'source' => $m->production ? "{$m->production->number}, {$m->production->house?->name}" : null,
+                'link' => match (true) {
+                    $m->production !== null => "/produksi-telur/{$m->production->id}",
+                    $m->sale !== null => "/penjualan/{$m->sale->id}",
+                    default => null,
+                },
+                'source' => match (true) {
+                    $m->production !== null => "{$m->production->number}, {$m->production->house?->name}",
+                    $m->sale !== null => "{$m->sale->number}, ".($m->sale->customer?->name ?? 'Pelanggan umum'),
+                    default => null,
+                },
                 'notes' => $m->notes,
                 'by' => $m->creator?->name,
             ]);

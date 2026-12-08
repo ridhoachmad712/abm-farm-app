@@ -10,6 +10,8 @@ enum EggMovementType: string
     case Rusak = 'rusak';
     case PenyesuaianTambah = 'penyesuaian_tambah';
     case PenyesuaianKurang = 'penyesuaian_kurang';
+    case Penjualan = 'penjualan';
+    case BatalPenjualan = 'batal_penjualan';
 
     public function label(): string
     {
@@ -20,6 +22,8 @@ enum EggMovementType: string
             self::Rusak => 'Rusak/dibuang',
             self::PenyesuaianTambah => 'Penyesuaian (tambah)',
             self::PenyesuaianKurang => 'Penyesuaian (kurang)',
+            self::Penjualan => 'Penjualan',
+            self::BatalPenjualan => 'Batal penjualan',
         };
     }
 
@@ -31,7 +35,7 @@ enum EggMovementType: string
 
     public function isIncrease(): bool
     {
-        return in_array($this, [self::Produksi, self::PenyesuaianTambah], true);
+        return in_array($this, [self::Produksi, self::PenyesuaianTambah, self::BatalPenjualan], true);
     }
 
     /** @return array<int, array{value:string,label:string}> */

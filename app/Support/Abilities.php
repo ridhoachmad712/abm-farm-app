@@ -40,6 +40,15 @@ final class Abilities
             'lihat-stok-telur' => [Role::Supervisor, Role::PetugasKandang, Role::PetugasGudang, Role::PetugasPenjualan],
             'catat-stok-telur' => [Role::Supervisor, Role::PetugasGudang],
 
+            'lihat-penjualan' => [Role::Supervisor, Role::PetugasPenjualan, Role::StafKeuangan],
+            'kelola-penjualan' => [Role::Supervisor, Role::PetugasPenjualan],
+            'batal-penjualan-diposting' => [Role::Supervisor],
+            'catat-pembayaran' => [Role::PetugasPenjualan, Role::StafKeuangan],
+            'lihat-pelanggan' => [Role::Supervisor, Role::PetugasPenjualan, Role::StafKeuangan],
+            'kelola-pelanggan' => [Role::Supervisor, Role::PetugasPenjualan],
+            'lihat-harga-telur' => [Role::Supervisor, Role::PetugasPenjualan, Role::StafKeuangan],
+            'kelola-harga-telur' => [],
+
             'lihat-master' => [Role::Supervisor, Role::PetugasGudang, Role::PetugasKandang],
             'kelola-master' => [],
             'kelola-vendor' => [Role::PetugasGudang],

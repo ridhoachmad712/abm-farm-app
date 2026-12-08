@@ -6,6 +6,8 @@ use App\Enums\DocumentStatus;
 use App\Enums\EggGrade;
 use App\Enums\MovementType;
 use App\Models\EggProduction;
+use App\Models\EggSale;
+use App\Models\EggSalePayment;
 use App\Models\FeedItem;
 use App\Models\FeedReceipt;
 use App\Models\FeedUsage;
@@ -16,6 +18,7 @@ use App\Services\EggInventoryService;
 use App\Services\FeedInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -80,6 +83,7 @@ class DashboardController extends Controller
                 'receipts' => FeedReceipt::where('status', DocumentStatus::Draft)->count(),
             ],
             'housesToReport' => $housesToReport,
+            'sales' => Gate::allows('lihat-penjualan') ? $this->salesSummary($monthStart, $today) : null,
             'eggs' => [
                 'today' => $productionsToday->sum(fn (EggProduction $p): int => $p->total()),
                 'yesterday' => $productionYesterday->sum(fn (EggProduction $p): int => $p->total()),
@@ -96,5 +100,24 @@ class DashboardController extends Controller
                 ]),
             ],
         ]);
+    }
+
+    /**
+     * Nilai penjualan, uang diterima, dan piutang dipisahkan (penjualan kredit bukan kas masuk).
+     *
+     * @return array<string, float|int>
+     */
+    private function salesSummary(Carbon $monthStart, Carbon $today): array
+    {
+        $posted = EggSale::where('status', DocumentStatus::Posted);
+
+        return [
+            'month_total' => (float) (clone $posted)->whereBetween('sale_date', [$monthStart, $today])->sum('total'),
+            'month_received' => (float) EggSalePayment::whereBetween('paid_date', [$monthStart, $today])
+                ->whereHas('sale', fn ($q) => $q->where('status', DocumentStatus::Posted))->sum('amount'),
+            'receivable' => (float) (clone $posted)->sum(DB::raw('total - amount_paid')),
+            'overdue' => (clone $posted)->whereColumn('amount_paid', '<', 'total')->whereDate('due_date', '<', $today)->count(),
+            'drafts' => EggSale::where('status', DocumentStatus::Draft)->count(),
+        ];
     }
 }

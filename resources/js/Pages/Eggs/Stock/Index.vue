@@ -59,7 +59,7 @@ const chips = computed(() => [
                             <p class="text-xs text-stone-600">butir</p>
                         </div>
                     </div>
-                    <Link v-if="m.production_id" :href="`/produksi-telur/${m.production_id}`" class="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand-800 underline underline-offset-4">
+                    <Link v-if="m.link" :href="m.link" class="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand-800 underline underline-offset-4">
                         {{ m.source }}
                     </Link>
                     <p v-if="m.notes" class="mt-1 text-sm text-stone-600">{{ m.notes }}</p>

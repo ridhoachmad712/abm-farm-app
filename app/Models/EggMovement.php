@@ -29,6 +29,11 @@ class EggMovement extends Model
         return $this->belongsTo(EggProduction::class, 'egg_production_id');
     }
 
+    public function sale(): BelongsTo
+    {
+        return $this->belongsTo(EggSale::class, 'egg_sale_id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

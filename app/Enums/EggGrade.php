@@ -30,6 +30,18 @@ enum EggGrade: string
         };
     }
 
+    /** Grade yang dijual (dokumen acuan 8.5). Telur pecah tidak dijual. */
+    public function isSaleable(): bool
+    {
+        return $this !== self::Pecah;
+    }
+
+    /** @return array<int, self> */
+    public static function saleable(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $g): bool => $g->isSaleable()));
+    }
+
     /** @return array<int, array{value:string,label:string}> */
     public static function options(): array
     {

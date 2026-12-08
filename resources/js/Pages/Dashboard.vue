@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ChevronRight, ClipboardList, Egg, Inbox, TriangleAlert } from '@lucide/vue';
+import { Banknote, ChevronRight, ClipboardList, Egg, Inbox, TriangleAlert } from '@lucide/vue';
 import DailyReportCard from '../Components/DailyReportCard.vue';
 import StatTile from '../Components/StatTile.vue';
 import StatusBadge from '../Components/StatusBadge.vue';
@@ -18,6 +18,7 @@ const props = defineProps({
     pending: Object,
     housesToReport: Array,
     eggs: Object,
+    sales: Object,
 });
 
 const page = usePage();
@@ -35,6 +36,8 @@ const attention = computed(() =>
         props.pending.usages && can.value['lihat-pemakaian'] && { href: '/pemakaian?status=draft', icon: ClipboardList, text: `${props.pending.usages} pemakaian menunggu posting`, danger: false },
         props.pending.receipts && can.value['lihat-penerimaan'] && { href: '/penerimaan?status=draft', icon: Inbox, text: `${props.pending.receipts} penerimaan menunggu posting`, danger: false },
         props.eggs.pending && can.value['lihat-produksi-telur'] && { href: '/produksi-telur?status=draft', icon: Egg, text: `${props.eggs.pending} laporan produksi telur menunggu posting`, danger: false },
+        props.sales?.drafts && { href: '/penjualan?filter=draft', icon: Banknote, text: `${props.sales.drafts} penjualan belum diposting`, danger: false },
+        props.sales?.overdue && { href: '/penjualan?filter=piutang', icon: TriangleAlert, text: `${props.sales.overdue} piutang lewat jatuh tempo`, danger: true },
         props.feed.low_count && { href: '/stok', icon: TriangleAlert, text: `${props.feed.low_count} bahan di bawah stok minimum`, danger: true },
     ].filter(Boolean),
 );
@@ -101,6 +104,28 @@ const attention = computed(() =>
             <StatTile v-if="feed.stock_value !== null" label="Nilai stok pakan" icon="banknotes" :value="rpShort(feed.stock_value)" hint="Metode FIFO" />
             <StatTile v-if="feed.cost_month !== null" label="Biaya pakan" icon="calculator" :value="rpShort(feed.cost_month)" hint="Bulan ini, sudah diposting" />
         </div>
+
+        <!-- Penjualan: nilai jual, uang masuk, dan piutang ditampilkan terpisah -->
+        <section v-if="sales" class="surface p-4" aria-labelledby="sales-title">
+            <div class="flex items-center justify-between">
+                <h2 id="sales-title" class="font-semibold">Penjualan bulan ini</h2>
+                <Link href="/penjualan" class="flex min-h-11 items-center text-sm font-semibold text-brand-800 underline-offset-4 active:underline">Lihat semua</Link>
+            </div>
+            <dl class="mt-1 grid grid-cols-3 gap-2">
+                <div>
+                    <dt class="text-xs text-stone-600">Nilai penjualan</dt>
+                    <dd class="font-bold tabular-nums">{{ rpShort(sales.month_total) }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-stone-600">Uang diterima</dt>
+                    <dd class="font-bold text-emerald-800 tabular-nums">{{ rpShort(sales.month_received) }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs text-stone-600">Piutang</dt>
+                    <dd class="font-bold tabular-nums" :class="sales.receivable > 0 ? 'text-amber-800' : ''">{{ rpShort(sales.receivable) }}</dd>
+                </div>
+            </dl>
+        </section>
 
         <!-- Stok telur -->
         <section v-if="can['lihat-stok-telur']" class="surface overflow-hidden" aria-labelledby="egg-stock-title">

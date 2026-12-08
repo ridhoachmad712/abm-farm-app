@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Toaster, toast } from 'vue-sonner';
 import 'vue-sonner/style.css';
-import { Bird, Boxes, ChevronRight, CircleMinus, ClipboardList, Egg, HeartCrack, House, LayoutGrid, PackagePlus, Plus, Users } from '@lucide/vue';
+import { Banknote, Bird, Boxes, ChevronRight, CircleMinus, ClipboardList, Egg, HeartCrack, House, LayoutGrid, PackagePlus, Plus, Users } from '@lucide/vue';
 import BottomSheet from '../Components/BottomSheet.vue';
 
 const page = usePage();
@@ -12,7 +12,10 @@ const url = computed(() => page.url);
 
 const nav = computed(() => [
     { href: '/', label: 'Beranda', icon: House, match: (u) => u === '/' || u.startsWith('/?') },
-    can.value['lihat-populasi'] && { href: '/siklus', label: 'Populasi', icon: Users, match: (u) => u.startsWith('/siklus') || u.startsWith('/mutasi') },
+    // Slot kedua: Populasi untuk tim kandang; Penjualan untuk peran yang tidak mengurus populasi.
+    can.value['lihat-populasi']
+        ? { href: '/siklus', label: 'Populasi', icon: Users, match: (u) => u.startsWith('/siklus') || u.startsWith('/mutasi') }
+        : can.value['lihat-penjualan'] && { href: '/penjualan', label: 'Penjualan', icon: Banknote, match: (u) => u.startsWith('/penjualan') },
     { fab: true },
     (can.value['lihat-stok'] || can.value['lihat-stok-telur']) && {
         href: can.value['lihat-stok'] ? '/stok' : '/stok-telur',
@@ -24,6 +27,7 @@ const nav = computed(() => [
 ].filter(Boolean));
 
 const quickActions = computed(() => [
+    can.value['kelola-penjualan'] && { href: '/penjualan/baru', icon: Banknote, title: 'Penjualan telur', text: 'Catat telur yang dijual ke pelanggan' },
     can.value['kelola-produksi-telur'] && { href: '/produksi-telur/baru', icon: Egg, title: 'Produksi telur', text: 'Catat telur hari ini per grade' },
     can.value['kelola-pemakaian'] && { href: '/pemakaian/baru', icon: ClipboardList, title: 'Laporan pemakaian pakan', text: 'Catat realisasi pakan hari ini' },
     can.value['catat-mutasi'] && { href: '/siklus', icon: HeartCrack, title: 'Kematian atau afkir', text: 'Pilih siklus, lalu catat mutasi' },

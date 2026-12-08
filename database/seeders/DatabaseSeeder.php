@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
             ['Supervisor Kandang', 'supervisor@abmfarm.test', Role::Supervisor],
             ['Petugas Kandang 1', 'kandang@abmfarm.test', Role::PetugasKandang],
             ['Petugas Gudang', 'gudang@abmfarm.test', Role::PetugasGudang],
+            ['Petugas Penjualan', 'penjualan@abmfarm.test', Role::PetugasPenjualan],
+            ['Staf Keuangan', 'keuangan@abmfarm.test', Role::StafKeuangan],
         ];
         foreach ($accounts as [$name, $email, $role]) {
             $user = User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => $password, 'is_active' => true]);

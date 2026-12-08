@@ -30,6 +30,14 @@ const groups = computed(() =>
             ],
         },
         {
+            title: 'Penjualan',
+            links: [
+                can.value['lihat-penjualan'] && { href: '/penjualan', icon: 'banknotes', title: 'Penjualan telur' },
+                can.value['lihat-pelanggan'] && { href: '/master/pelanggan', icon: 'users', title: 'Pelanggan' },
+                can.value['lihat-harga-telur'] && { href: '/master/harga-telur', icon: 'calculator', title: 'Harga telur per rak' },
+            ],
+        },
+        {
             title: 'Master data',
             links: [
                 can.value['lihat-master'] && { href: '/master/kandang', icon: 'barn', title: 'Kandang' },

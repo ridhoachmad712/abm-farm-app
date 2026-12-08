@@ -3,11 +3,14 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EggProductionController;
+use App\Http\Controllers\EggSaleController;
 use App\Http\Controllers\EggStockController;
 use App\Http\Controllers\FeedReceiptController;
 use App\Http\Controllers\FeedUsageController;
 use App\Http\Controllers\FlockCycleController;
 use App\Http\Controllers\FlockMovementController;
+use App\Http\Controllers\Master\CustomerController;
+use App\Http\Controllers\Master\EggPriceController;
 use App\Http\Controllers\Master\FeedFormulationController;
 use App\Http\Controllers\Master\FeedItemController;
 use App\Http\Controllers\Master\HouseController;
@@ -92,6 +95,20 @@ Route::middleware(['auth', 'app.user'])->group(function () {
         Route::post('/stok-telur', [EggStockController::class, 'store'])->middleware('can:catat-stok-telur')->name('stok-telur.store');
     });
 
+    // Penjualan telur
+    Route::middleware('can:lihat-penjualan')->group(function () {
+        Route::get('/penjualan', [EggSaleController::class, 'index'])->name('penjualan.index');
+        Route::get('/penjualan/baru', [EggSaleController::class, 'create'])->middleware('can:kelola-penjualan')->name('penjualan.create');
+        Route::post('/penjualan', [EggSaleController::class, 'store'])->middleware('can:kelola-penjualan')->name('penjualan.store');
+        Route::get('/penjualan/{sale}', [EggSaleController::class, 'show'])->name('penjualan.show');
+        Route::get('/penjualan/{sale}/ubah', [EggSaleController::class, 'edit'])->middleware('can:kelola-penjualan')->name('penjualan.edit');
+        Route::put('/penjualan/{sale}', [EggSaleController::class, 'update'])->middleware('can:kelola-penjualan')->name('penjualan.update');
+        Route::post('/penjualan/{sale}/posting', [EggSaleController::class, 'post'])->middleware('can:kelola-penjualan')->name('penjualan.posting');
+        Route::post('/penjualan/{sale}/batal', [EggSaleController::class, 'cancel'])->name('penjualan.batal');
+        Route::post('/penjualan/{sale}/bayar', [EggSaleController::class, 'pay'])->middleware('can:catat-pembayaran')->name('penjualan.bayar');
+        Route::post('/penjualan/{sale}/serahkan', [EggSaleController::class, 'deliver'])->middleware('can:kelola-penjualan')->name('penjualan.serahkan');
+    });
+
     // Master data
     Route::prefix('master')->name('master.')->group(function () {
         Route::middleware('can:lihat-master')->group(function () {
@@ -124,6 +141,17 @@ Route::middleware(['auth', 'app.user'])->group(function () {
             Route::get('/vendor/{vendor}/ubah', [VendorController::class, 'edit'])->name('vendor.edit');
             Route::put('/vendor/{vendor}', [VendorController::class, 'update'])->name('vendor.update');
         });
+
+        Route::get('/pelanggan', [CustomerController::class, 'index'])->middleware('can:lihat-pelanggan')->name('pelanggan.index');
+        Route::middleware('can:kelola-pelanggan')->group(function () {
+            Route::get('/pelanggan/baru', [CustomerController::class, 'create'])->name('pelanggan.create');
+            Route::post('/pelanggan', [CustomerController::class, 'store'])->name('pelanggan.store');
+            Route::get('/pelanggan/{customer}/ubah', [CustomerController::class, 'edit'])->name('pelanggan.edit');
+            Route::put('/pelanggan/{customer}', [CustomerController::class, 'update'])->name('pelanggan.update');
+        });
+
+        Route::get('/harga-telur', [EggPriceController::class, 'index'])->middleware('can:lihat-harga-telur')->name('harga-telur.index');
+        Route::post('/harga-telur', [EggPriceController::class, 'store'])->middleware('can:kelola-harga-telur')->name('harga-telur.store');
 
         Route::middleware('can:kelola-pengguna')->group(function () {
             Route::get('/pengguna', [UserController::class, 'index'])->name('pengguna.index');
