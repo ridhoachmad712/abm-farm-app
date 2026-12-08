@@ -1,5 +1,6 @@
 import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
+import { autoAnimatePlugin } from '@formkit/auto-animate/vue';
 import AppLayout from './Layouts/AppLayout.vue';
 
 const appName = 'ABM Farm';
@@ -19,6 +20,7 @@ createInertiaApp({
     setup({ el, App, props, plugin }) {
         createApp({ render: () => h(App, props) })
             .use(plugin)
+            .use(autoAnimatePlugin)
             .mount(el);
     },
     progress: {

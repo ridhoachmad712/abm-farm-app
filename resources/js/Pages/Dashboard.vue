@@ -1,11 +1,16 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import Icon from '../Components/Icon.vue';
-import Card from '../Components/Card.vue';
+import { ChevronRight, CircleCheck, Clock, Inbox, TriangleAlert, ClipboardList } from '@lucide/vue';
+import { Progress } from '@/Components/ui/progress';
 import StatTile from '../Components/StatTile.vue';
+import StatusBadge from '../Components/StatusBadge.vue';
 import { dateLong, num, qty, rpShort } from '../lib/format';
 
+/**
+ * Beranda menjawab satu pertanyaan: "apa yang harus saya kerjakan hari ini?".
+ * Urutan: tugas laporan hari ini, hal yang perlu ditindak, baru angka ringkas dan stok.
+ */
 const props = defineProps({
     today: String,
     population: Object,
@@ -22,53 +27,79 @@ const greeting = computed(() => {
     return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
 });
 const unreported = computed(() => props.housesToReport.filter((h) => !h.reported));
+const reportedCount = computed(() => props.housesToReport.length - unreported.value.length);
+const reportedPct = computed(() => (props.housesToReport.length ? Math.round((reportedCount.value / props.housesToReport.length) * 100) : 100));
+
+const attention = computed(() =>
+    [
+        props.pending.usages && can.value['lihat-pemakaian'] && { href: '/pemakaian?status=draft', icon: ClipboardList, text: `${props.pending.usages} pemakaian menunggu posting`, danger: false },
+        props.pending.receipts && can.value['lihat-penerimaan'] && { href: '/penerimaan?status=draft', icon: Inbox, text: `${props.pending.receipts} penerimaan menunggu posting`, danger: false },
+        props.feed.low_count && { href: '/stok', icon: TriangleAlert, text: `${props.feed.low_count} bahan di bawah stok minimum`, danger: true },
+    ].filter(Boolean),
+);
 </script>
 
 <template>
     <Head title="Beranda" />
-    <div class="pt-safe bg-gradient-to-b from-brand-500 to-brand-600 px-4 pt-5 pb-16 text-white">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-white/80">{{ greeting }},</p>
-                <h1 class="text-xl font-bold">{{ user.name }}</h1>
-                <p class="mt-0.5 text-xs text-white/80">{{ user.roles.join(' · ') }}</p>
+
+    <header class="pt-safe px-4 pt-6 pb-4">
+        <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-sm text-stone-600">{{ greeting }}, {{ dateLong(today) }}</p>
+                <h1 class="truncate text-2xl font-bold">{{ user.name }}</h1>
+                <p class="text-sm text-stone-600">{{ user.roles.join(', ') }}</p>
             </div>
-            <Link href="/menu" class="flex size-11 items-center justify-center rounded-full bg-white/20 text-base font-bold" aria-label="Menu akun">
+            <Link
+                href="/menu"
+                class="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-700 text-lg font-bold text-white"
+                :aria-label="`Akun ${user.name}`"
+            >
                 {{ user.name.charAt(0) }}
             </Link>
         </div>
-        <p class="mt-4 text-sm font-medium text-white/90">{{ dateLong(today) }}</p>
-    </div>
+    </header>
 
-    <div class="-mt-12 flex flex-col gap-4 px-4">
-        <!-- Laporan hari ini -->
-        <Card v-if="can['kelola-pemakaian'] && housesToReport.length">
-            <div class="flex items-start gap-3">
-                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl" :class="unreported.length ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'">
-                    <Icon :name="unreported.length ? 'clock' : 'check-circle'" class="size-6" />
-                </span>
+    <div class="flex flex-col gap-4 px-4">
+        <!-- Tugas utama hari ini -->
+        <section v-if="can['kelola-pemakaian'] && housesToReport.length" class="surface p-4" aria-labelledby="report-title">
+            <div class="flex items-center gap-3">
+                <component :is="unreported.length ? Clock : CircleCheck" class="size-6 shrink-0" :class="unreported.length ? 'text-amber-700' : 'text-emerald-700'" aria-hidden="true" />
                 <div class="flex-1">
-                    <p class="font-semibold">Laporan pakan hari ini</p>
-                    <p class="text-sm text-stone-500">
-                        {{ unreported.length ? `${unreported.length} kandang belum melapor` : 'Semua kandang sudah melapor' }}
-                    </p>
+                    <h2 id="report-title" class="font-semibold">Laporan pakan hari ini</h2>
+                    <p class="text-sm text-stone-600">{{ reportedCount }} dari {{ housesToReport.length }} kandang sudah melapor</p>
                 </div>
             </div>
-            <div v-if="unreported.length" class="mt-3 flex flex-col gap-2">
+            <Progress :model-value="reportedPct" class="mt-3 h-2 bg-stone-200" :class="unreported.length ? '[&>*]:bg-amber-600' : '[&>*]:bg-emerald-700'" :aria-label="`${reportedPct}% kandang sudah melapor`" />
+            <div v-if="unreported.length" class="mt-4 flex flex-col gap-2">
                 <Link
                     v-for="h in unreported"
                     :key="h.id"
                     :href="`/pemakaian/baru?house_id=${h.id}`"
-                    class="flex items-center justify-between rounded-xl bg-brand-50 px-3 py-2.5 font-medium text-brand-900 active:bg-brand-100"
+                    class="flex min-h-12 items-center justify-between rounded-xl bg-brand-700 px-4 font-semibold text-white transition-colors active:bg-brand-800"
                 >
                     Isi laporan {{ h.name }}
-                    <Icon name="chevron-right" class="size-5" />
+                    <ChevronRight class="size-5" aria-hidden="true" />
                 </Link>
             </div>
-        </Card>
+        </section>
 
+        <!-- Perlu ditindak -->
+        <section v-if="attention.length" class="surface overflow-hidden" aria-labelledby="attention-title">
+            <h2 id="attention-title" class="px-4 pt-4 pb-1 font-semibold">Perlu ditindak</h2>
+            <ul class="divide-y divide-stone-200">
+                <li v-for="a in attention" :key="a.href">
+                    <Link :href="a.href" class="flex min-h-13 items-center gap-3 px-4 py-3 transition-colors active:bg-stone-100">
+                        <component :is="a.icon" class="size-5 shrink-0" :class="a.danger ? 'text-red-700' : 'text-amber-700'" aria-hidden="true" />
+                        <span class="flex-1 text-sm font-medium">{{ a.text }}</span>
+                        <ChevronRight class="size-5 text-stone-500" aria-hidden="true" />
+                    </Link>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Angka ringkas -->
         <div class="grid grid-cols-2 gap-3">
-            <StatTile v-if="can['lihat-populasi']" label="Populasi aktif" icon="users" :value="num(population.total, 0)" :hint="`ekor · ${population.cycles} siklus`" />
+            <StatTile v-if="can['lihat-populasi']" label="Populasi aktif" icon="users" :value="num(population.total, 0)" :hint="`ekor, ${population.cycles} siklus`" />
             <StatTile
                 v-if="can['lihat-populasi']"
                 label="Mati hari ini"
@@ -78,49 +109,27 @@ const unreported = computed(() => props.housesToReport.filter((h) => !h.reported
                 :tone="population.dead_today > 0 ? 'danger' : 'default'"
             />
             <StatTile v-if="feed.stock_value !== null" label="Nilai stok pakan" icon="banknotes" :value="rpShort(feed.stock_value)" hint="Metode FIFO" />
-            <StatTile v-if="feed.cost_month !== null" label="Biaya pakan" icon="calculator" :value="rpShort(feed.cost_month)" hint="Bulan ini (diposting)" />
+            <StatTile v-if="feed.cost_month !== null" label="Biaya pakan" icon="calculator" :value="rpShort(feed.cost_month)" hint="Bulan ini, sudah diposting" />
         </div>
 
-        <!-- Perlu tindakan -->
-        <Card v-if="pending.usages || pending.receipts || feed.low_count" title="Perlu perhatian" :padded="false">
-            <div class="divide-y divide-stone-100">
-                <Link v-if="pending.usages && can['lihat-pemakaian']" href="/pemakaian?status=draft" class="flex items-center gap-3 px-4 py-3 active:bg-stone-50">
-                    <Icon name="upload" class="size-5 text-amber-600" />
-                    <span class="flex-1 text-sm">{{ pending.usages }} pemakaian menunggu posting</span>
-                    <Icon name="chevron-right" class="size-5 text-stone-400" />
-                </Link>
-                <Link v-if="pending.receipts && can['lihat-penerimaan']" href="/penerimaan?status=draft" class="flex items-center gap-3 px-4 py-3 active:bg-stone-50">
-                    <Icon name="inbox" class="size-5 text-amber-600" />
-                    <span class="flex-1 text-sm">{{ pending.receipts }} penerimaan menunggu posting</span>
-                    <Icon name="chevron-right" class="size-5 text-stone-400" />
-                </Link>
-                <Link v-if="feed.low_count" href="/stok" class="flex items-center gap-3 px-4 py-3 active:bg-stone-50">
-                    <Icon name="warning" class="size-5 text-red-600" />
-                    <span class="flex-1 text-sm">{{ feed.low_count }} bahan di bawah stok minimum</span>
-                    <Icon name="chevron-right" class="size-5 text-stone-400" />
-                </Link>
+        <!-- Stok pakan -->
+        <section v-if="can['lihat-stok']" class="surface overflow-hidden" aria-labelledby="stock-title">
+            <div class="flex items-center justify-between px-4 pt-4 pb-1">
+                <h2 id="stock-title" class="font-semibold">Stok pakan</h2>
+                <Link href="/stok" class="flex min-h-11 items-center text-sm font-semibold text-brand-800 underline-offset-4 active:underline">Lihat semua</Link>
             </div>
-        </Card>
-
-        <Card v-if="can['lihat-stok']" title="Stok pakan" :padded="false">
-            <template #action>
-                <Link href="/stok" class="text-sm font-semibold text-brand-600">Lihat semua</Link>
-            </template>
-            <div class="flex flex-col gap-3 p-4">
-                <div v-for="item in feed.items" :key="item.id">
-                    <div class="flex items-baseline justify-between text-sm">
-                        <span class="font-medium">{{ item.name }}</span>
-                        <span :class="item.is_low ? 'font-semibold text-red-600' : 'text-stone-600'">{{ qty(item.quantity, item.unit, 0) }}</span>
+            <ul class="divide-y divide-stone-200">
+                <li v-for="item in feed.items" :key="item.id" class="flex items-center justify-between gap-3 px-4 py-3">
+                    <div class="min-w-0">
+                        <p class="truncate font-medium">{{ item.name }}</p>
+                        <p class="text-xs text-stone-600">Minimum {{ qty(item.min_stock, item.unit, 0) }}</p>
                     </div>
-                    <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-stone-100">
-                        <div
-                            class="h-full rounded-full"
-                            :class="item.is_low ? 'bg-red-500' : 'bg-emerald-500'"
-                            :style="{ width: Math.min(100, item.min_stock > 0 ? (item.quantity / (item.min_stock * 4)) * 100 : 100) + '%' }"
-                        />
+                    <div class="flex items-center gap-2">
+                        <StatusBadge v-if="item.is_low" status="danger" label="Menipis" />
+                        <span class="font-semibold tabular-nums" :class="item.is_low ? 'text-red-700' : 'text-stone-900'">{{ qty(item.quantity, item.unit, 0) }}</span>
                     </div>
-                </div>
-            </div>
-        </Card>
+                </li>
+            </ul>
+        </section>
     </div>
 </template>

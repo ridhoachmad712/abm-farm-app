@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import PageHeader from '../../Components/PageHeader.vue';
+import StatusBadge from '../../Components/StatusBadge.vue';
+import EmptyState from '../../Components/EmptyState.vue';
 import Icon from '../../Components/Icon.vue';
 import { qty, rp } from '../../lib/format';
 
@@ -11,39 +13,38 @@ const can = computed(() => usePage().props.can);
 
 <template>
     <Head title="Stok pakan" />
-    <PageHeader title="Stok pakan" />
+    <PageHeader title="Stok pakan" :subtitle="total_value !== null ? `Nilai persediaan ${rp(total_value)} (FIFO)` : null" />
 
     <div class="flex flex-col gap-4 p-4">
-        <div class="grid grid-cols-2 gap-3">
-            <Link v-if="can['lihat-pemakaian']" href="/pemakaian" class="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70 active:bg-stone-50">
-                <span class="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Icon name="upload" class="size-5" /></span>
-                <span class="text-sm font-semibold leading-tight">Pemakaian</span>
+        <nav v-if="can['lihat-pemakaian'] || can['lihat-penerimaan']" class="grid grid-cols-2 gap-3" aria-label="Dokumen pakan">
+            <Link v-if="can['lihat-pemakaian']" href="/pemakaian" class="surface flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-stone-50">
+                <Icon name="upload" class="size-5 text-stone-700" />
+                <span class="font-semibold">Pemakaian</span>
             </Link>
-            <Link v-if="can['lihat-penerimaan']" href="/penerimaan" class="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70 active:bg-stone-50">
-                <span class="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><Icon name="inbox" class="size-5" /></span>
-                <span class="text-sm font-semibold leading-tight">Penerimaan</span>
+            <Link v-if="can['lihat-penerimaan']" href="/penerimaan" class="surface flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-stone-50">
+                <Icon name="inbox" class="size-5 text-stone-700" />
+                <span class="font-semibold">Penerimaan</span>
             </Link>
-        </div>
+        </nav>
 
-        <div v-if="total_value !== null" class="rounded-2xl bg-stone-900 p-4 text-white">
-            <p class="text-sm text-white/70">Nilai persediaan (FIFO)</p>
-            <p class="text-2xl font-bold">{{ rp(total_value) }}</p>
-        </div>
-
-        <div class="flex flex-col gap-3">
-            <Link v-for="item in items" :key="item.id" :href="`/stok/${item.id}`" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70 active:bg-stone-50">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <p class="font-semibold">{{ item.name }}</p>
-                        <p class="text-xs text-stone-500">{{ item.batches }} batch aktif · min. {{ qty(item.min_stock, item.unit, 0) }}</p>
+        <ul v-if="items.length" class="surface divide-y divide-stone-200 overflow-hidden">
+            <li v-for="item in items" :key="item.id">
+                <Link :href="`/stok/${item.id}`" class="flex items-center gap-3 px-4 py-3.5 transition-colors active:bg-stone-100">
+                    <div class="min-w-0 flex-1">
+                        <p class="flex items-center gap-2 font-semibold">
+                            {{ item.name }}
+                            <StatusBadge v-if="item.is_low" status="danger" label="Menipis" />
+                        </p>
+                        <p class="text-sm text-stone-600">{{ item.batches }} batch aktif, minimum {{ qty(item.min_stock, item.unit, 0) }}</p>
                     </div>
-                    <span v-if="item.is_low" class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">Menipis</span>
-                </div>
-                <div class="mt-2 flex items-baseline justify-between">
-                    <span class="text-2xl font-bold" :class="item.is_low ? 'text-red-600' : ''">{{ qty(item.quantity, item.unit) }}</span>
-                    <span v-if="item.value !== null" class="text-sm text-stone-600">{{ rp(item.value) }}</span>
-                </div>
-            </Link>
-        </div>
+                    <div class="text-right">
+                        <p class="text-lg font-bold tabular-nums" :class="item.is_low ? 'text-red-700' : ''">{{ qty(item.quantity, item.unit) }}</p>
+                        <p v-if="item.value !== null" class="text-sm text-stone-600 tabular-nums">{{ rp(item.value) }}</p>
+                    </div>
+                    <Icon name="chevron-right" class="size-5 shrink-0 text-stone-500" />
+                </Link>
+            </li>
+        </ul>
+        <EmptyState v-else icon="cube" title="Belum ada bahan pakan" text="Owner perlu menambahkan bahan pakan di Menu, Master data." />
     </div>
 </template>

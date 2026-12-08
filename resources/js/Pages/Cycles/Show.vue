@@ -10,6 +10,7 @@ import SelectInput from '../../Components/SelectInput.vue';
 import TextArea from '../../Components/TextArea.vue';
 import Btn from '../../Components/Btn.vue';
 import Icon from '../../Components/Icon.vue';
+import HeaderAction from '../../Components/HeaderAction.vue';
 import Pager from '../../Components/Pager.vue';
 import { date, num, rp, today } from '../../lib/format';
 
@@ -47,45 +48,43 @@ const closing = ref(false);
 const closeCycle = () =>
     router.post(`/siklus/${props.cycle.id}/selesai`, {}, { preserveScroll: true, onStart: () => (closing.value = true), onFinish: () => ((closing.value = false), (sheet.value = null)) });
 
-const toneText = { success: 'text-emerald-700', danger: 'text-red-600', warning: 'text-amber-700', gray: 'text-stone-600' };
+const toneText = { success: 'text-emerald-700', danger: 'text-red-700', warning: 'text-amber-800', gray: 'text-stone-700' };
 </script>
 
 <template>
     <Head :title="cycle.code" />
     <PageHeader :title="cycle.code" :subtitle="cycle.house" back="/siklus">
         <template #actions>
-            <Link v-if="active && can['kelola-siklus']" :href="`/siklus/${cycle.id}/ubah`" class="flex size-10 items-center justify-center rounded-full text-stone-600 active:bg-stone-100" aria-label="Ubah">
-                <Icon name="pencil" class="size-5" />
-            </Link>
+            <HeaderAction v-if="active && can['kelola-siklus']" :href="`/siklus/${cycle.id}/ubah`" icon="pencil" label="Ubah siklus" />
         </template>
     </PageHeader>
 
     <div class="flex flex-col gap-4 p-4">
-        <div class="rounded-2xl bg-gradient-to-br from-stone-800 to-stone-900 p-5 text-white shadow-sm">
+        <section class="surface p-4" aria-label="Ringkasan populasi">
             <div class="flex items-center justify-between">
-                <p class="text-sm text-white/70">Populasi aktif</p>
+                <p class="text-sm font-medium text-stone-600">Populasi aktif</p>
                 <StatusBadge :status="cycle.status" />
             </div>
-            <p class="mt-1 text-4xl font-bold tracking-tight">{{ num(cycle.population, 0) }} <span class="text-lg font-medium text-white/70">ekor</span></p>
-            <p class="mt-1 text-sm text-white/70">dari {{ num(cycle.initial_population, 0) }} ekor awal · umur {{ cycle.age_weeks }} minggu ({{ cycle.age_days }} hari)</p>
-            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div class="rounded-xl bg-white/10 py-2">
-                    <p class="font-bold">{{ num(cycle.dead, 0) }}</p>
-                    <p class="text-[11px] text-white/70">Mati</p>
+            <p class="mt-1 text-4xl font-bold tabular-nums">{{ num(cycle.population, 0) }} <span class="text-lg font-medium text-stone-600">ekor</span></p>
+            <p class="mt-1 text-sm text-stone-600">dari {{ num(cycle.initial_population, 0) }} ekor awal, umur {{ cycle.age_weeks }} minggu ({{ cycle.age_days }} hari)</p>
+            <dl class="mt-4 grid grid-cols-3 divide-x divide-stone-200 rounded-xl bg-stone-100 py-2 text-center">
+                <div>
+                    <dt class="text-xs text-stone-600">Mati</dt>
+                    <dd class="font-bold tabular-nums">{{ num(cycle.dead, 0) }}</dd>
                 </div>
-                <div class="rounded-xl bg-white/10 py-2">
-                    <p class="font-bold">{{ num(cycle.mortality_pct, 2) }}%</p>
-                    <p class="text-[11px] text-white/70">Mortalitas</p>
+                <div>
+                    <dt class="text-xs text-stone-600">Mortalitas</dt>
+                    <dd class="font-bold tabular-nums">{{ num(cycle.mortality_pct, 2) }}%</dd>
                 </div>
-                <div class="rounded-xl bg-white/10 py-2">
-                    <p class="font-bold">{{ num(cycle.culled, 0) }}</p>
-                    <p class="text-[11px] text-white/70">Afkir</p>
+                <div>
+                    <dt class="text-xs text-stone-600">Afkir</dt>
+                    <dd class="font-bold tabular-nums">{{ num(cycle.culled, 0) }}</dd>
                 </div>
-            </div>
-        </div>
+            </dl>
+        </section>
 
         <div v-if="active && can['catat-mutasi']" class="grid grid-cols-2 gap-3">
-            <Btn variant="danger-soft" @click="sheet = 'mutasi'"><Icon name="minus-circle" class="size-5" /> Mati / afkir</Btn>
+            <Btn variant="danger-soft" @click="sheet = 'mutasi'"><Icon name="minus-circle" class="size-5" /> Mati atau afkir</Btn>
             <Btn variant="secondary" @click="sheet = 'pindah'"><Icon name="transfer" class="size-5" /> Pindah</Btn>
         </div>
 
@@ -101,12 +100,12 @@ const toneText = { success: 'text-emerald-700', danger: 'text-red-600', warning:
         </Card>
 
         <Card title="Riwayat mutasi" :padded="false">
-            <ul class="divide-y divide-stone-100">
+            <ul class="divide-y divide-stone-200">
                 <li v-for="m in movements.data" :key="m.id" class="flex items-start gap-3 px-4 py-3">
-                    <div class="w-14 shrink-0 text-right text-lg font-bold" :class="toneText[m.color]">{{ m.sign > 0 ? '+' : '−' }}{{ num(m.quantity, 0) }}</div>
+                    <div class="w-14 shrink-0 text-right text-lg font-bold tabular-nums" :class="toneText[m.color]">{{ m.sign > 0 ? '+' : '−' }}{{ num(m.quantity, 0) }}</div>
                     <div class="min-w-0 flex-1">
                         <p class="font-medium">{{ m.type_label }}</p>
-                        <p class="text-xs text-stone-500">{{ date(m.date) }}<span v-if="m.by"> · {{ m.by }}</span></p>
+                        <p class="text-sm text-stone-600">{{ date(m.date) }}<span v-if="m.by">, oleh {{ m.by }}</span></p>
                         <p v-if="m.detail" class="mt-0.5 text-sm text-stone-600">{{ m.detail }}</p>
                     </div>
                 </li>
@@ -117,15 +116,16 @@ const toneText = { success: 'text-emerald-700', danger: 'text-red-600', warning:
         <Btn v-if="active && can['tutup-siklus']" variant="ghost" block @click="sheet = 'selesai'"><Icon name="lock" class="size-5" /> Selesaikan siklus</Btn>
     </div>
 
-    <BottomSheet :open="sheet === 'mutasi'" title="Catat kematian / afkir" @update:open="sheet = null">
+    <BottomSheet :open="sheet === 'mutasi'" title="Catat kematian atau afkir" @update:open="(v) => !v && (sheet = null)">
         <form class="flex flex-col gap-4" @submit.prevent="submitMutasi">
             <div class="grid grid-cols-3 gap-2">
                 <button
                     v-for="(label, value) in movementTypes"
                     :key="value"
                     type="button"
-                    class="rounded-xl border px-2 py-2.5 text-sm font-semibold"
-                    :class="mutasi.type === value ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-stone-300 text-stone-600'"
+                    class="min-h-11 rounded-xl border px-2 text-sm font-semibold transition-colors"
+                    :class="mutasi.type === value ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-stone-300 text-stone-700 active:bg-stone-100'"
+                    :aria-pressed="mutasi.type === value"
                     @click="mutasi.type = value"
                 >
                     {{ label }}
@@ -141,12 +141,12 @@ const toneText = { success: 'text-emerald-700', danger: 'text-red-600', warning:
                 <TextInput v-model="mutasi.buyer" label="Pembeli" :error="mutasi.errors.buyer" />
             </div>
             <TextArea v-model="mutasi.notes" label="Catatan" :rows="2" :error="mutasi.errors.notes" />
-            <p class="text-xs text-stone-500">Populasi saat ini {{ num(cycle.population, 0) }} ekor.</p>
+            <p class="text-sm text-stone-600">Populasi saat ini {{ num(cycle.population, 0) }} ekor.</p>
             <Btn type="submit" block :loading="mutasi.processing">Simpan</Btn>
         </form>
     </BottomSheet>
 
-    <BottomSheet :open="sheet === 'pindah'" title="Pindah kandang" @update:open="sheet = null">
+    <BottomSheet :open="sheet === 'pindah'" title="Pindah kandang" @update:open="(v) => !v && (sheet = null)">
         <form class="flex flex-col gap-4" @submit.prevent="submitPindah">
             <SelectInput
                 v-model="pindah.to_cycle_id"
@@ -166,10 +166,10 @@ const toneText = { success: 'text-emerald-700', danger: 'text-red-600', warning:
         </form>
     </BottomSheet>
 
-    <BottomSheet :open="sheet === 'selesai'" title="Selesaikan siklus?" @update:open="sheet = null">
+    <BottomSheet :open="sheet === 'selesai'" title="Selesaikan siklus?" @update:open="(v) => !v && (sheet = null)">
         <p class="text-sm text-stone-600">Siklus yang selesai tidak dapat menerima mutasi baru. Pastikan populasi sudah 0 (semua ayam afkir atau dipindahkan).</p>
         <div class="mt-4 grid grid-cols-2 gap-3">
-            <Btn variant="secondary" @click="sheet = null">Batal</Btn>
+            <Btn variant="secondary" @click="sheet = null">Kembali</Btn>
             <Btn variant="danger" :loading="closing" @click="closeCycle">Selesaikan</Btn>
         </div>
     </BottomSheet>

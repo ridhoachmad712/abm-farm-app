@@ -16,12 +16,12 @@ import Field from './Field.vue';
 <template>
     <Field :label="label" :error="error" :hint="hint" :required="required">
         <div
-            class="flex h-12 items-center rounded-xl border bg-white px-3 focus-within:ring-2 focus-within:ring-brand-500/40"
-            :class="error ? 'border-red-400' : 'border-stone-300 focus-within:border-brand-500'"
+            class="flex h-13 items-center rounded-xl border bg-white px-4 focus-within:ring-2 focus-within:ring-brand-700/40"
+            :class="error ? 'border-red-600' : 'border-stone-300 focus-within:border-brand-700'"
         >
-            <span v-if="prefix" class="mr-2 text-stone-500">{{ prefix }}</span>
-            <input v-model="model" v-bind="$attrs" :required="required" class="h-full w-full min-w-0 bg-transparent outline-none placeholder:text-stone-400 read-only:text-stone-500" />
-            <span v-if="suffix" class="ml-2 shrink-0 text-stone-500">{{ suffix }}</span>
+            <span v-if="prefix" class="mr-2 text-stone-600">{{ prefix }}</span>
+            <input v-model="model" v-bind="$attrs" :required="required" :aria-invalid="!!error" class="h-full w-full min-w-0 bg-transparent outline-none placeholder:text-stone-500 read-only:text-stone-600" />
+            <span v-if="suffix" class="ml-2 shrink-0 text-stone-600">{{ suffix }}</span>
         </div>
     </Field>
 </template>

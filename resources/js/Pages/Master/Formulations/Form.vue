@@ -50,23 +50,30 @@ const submit = () => (f ? form.put(`/master/formulasi/${f.id}`) : form.post('/ma
             <TextInput v-model="form.version" label="Versi" type="number" inputmode="numeric" min="1" :error="form.errors.version" required />
         </div>
 
-        <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70">
+        <section class="surface p-4" aria-labelledby="composition-title">
             <div class="mb-3 flex items-center justify-between">
-                <p class="font-semibold">Komposisi bahan</p>
-                <span class="rounded-full px-2.5 py-0.5 text-sm font-bold" :class="ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'">{{ num(total) }}%</span>
+                <h2 id="composition-title" class="font-semibold">Komposisi bahan</h2>
+                <span class="rounded-full px-2.5 py-0.5 text-sm font-bold" :class="ok ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-800'" aria-live="polite">
+                    Total {{ num(total) }}%
+                </span>
             </div>
             <div class="flex flex-col gap-3">
                 <div v-for="(l, i) in form.lines" :key="i" class="flex items-start gap-2">
-                    <div class="flex-1"><SelectInput v-model="l.feed_item_id" :options="availableItems(l.feed_item_id)" placeholder="Bahan" :error="form.errors[`lines.${i}.feed_item_id`]" required /></div>
-                    <div class="w-28"><TextInput v-model="l.percentage" type="number" inputmode="decimal" step="0.001" suffix="%" :error="form.errors[`lines.${i}.percentage`]" required /></div>
-                    <button v-if="form.lines.length > 1" type="button" class="flex size-12 items-center justify-center text-stone-400" aria-label="Hapus" @click="form.lines.splice(i, 1)"><Icon name="trash" class="size-5" /></button>
+                    <div class="flex-1">
+                        <SelectInput v-model="l.feed_item_id" :options="availableItems(l.feed_item_id)" placeholder="Bahan" :aria-label="`Bahan ${i + 1}`" :error="form.errors[`lines.${i}.feed_item_id`]" required />
+                    </div>
+                    <div class="w-28">
+                        <TextInput v-model="l.percentage" type="number" inputmode="decimal" step="0.001" suffix="%" :aria-label="`Persentase bahan ${i + 1}`" :error="form.errors[`lines.${i}.percentage`]" required />
+                    </div>
+                    <button v-if="form.lines.length > 1" type="button" class="flex size-12 items-center justify-center rounded-full text-stone-600 active:bg-stone-100" :aria-label="`Hapus bahan ${i + 1}`" @click="form.lines.splice(i, 1)">
+                        <Icon name="trash" class="size-5" />
+                    </button>
                 </div>
             </div>
-            <p v-if="form.errors.lines" class="mt-2 text-sm text-red-600">{{ form.errors.lines }}</p>
-            <button type="button" class="mt-3 flex items-center gap-1 text-sm font-semibold text-brand-600" @click="form.lines.push({ feed_item_id: null, percentage: null })">
-                <Icon name="plus" class="size-4" /> Tambah bahan
-            </button>
-        </div>
+            <p v-if="form.errors.lines" class="mt-2 text-sm text-red-700">{{ form.errors.lines }}</p>
+            <p v-else-if="!ok" class="mt-2 text-sm text-stone-700">Total harus tepat 100% sebelum disimpan.</p>
+            <Btn variant="secondary" size="sm" class="mt-3" @click="form.lines.push({ feed_item_id: null, percentage: null })"><Icon name="plus" class="size-4" /> Tambah bahan</Btn>
+        </section>
 
         <Toggle v-model="form.is_active" label="Aktif" hint="Formulasi aktif dipakai untuk menghitung target pakan." />
         <TextArea v-model="form.notes" label="Catatan / persetujuan" :rows="2" :error="form.errors.notes" />

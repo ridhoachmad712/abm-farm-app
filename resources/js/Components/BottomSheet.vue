@@ -1,43 +1,42 @@
 <script setup>
-import { watch } from 'vue';
-import Icon from './Icon.vue';
+import { DrawerContent, DrawerDescription, DrawerHandle, DrawerOverlay, DrawerPortal, DrawerRoot, DrawerTitle } from 'vaul-vue';
+import { X } from '@lucide/vue';
 
-const props = defineProps({
-    open: { type: Boolean, default: false },
+/**
+ * Lembar bawah gaya aplikasi HP: bisa diseret ke bawah, ditutup dengan tombol Tutup atau tombol Escape.
+ * API: v-model:open, title, description, dan slot isi.
+ */
+defineProps({
     title: { type: String, default: '' },
+    description: { type: String, default: '' },
 });
-const emit = defineEmits(['update:open']);
-const close = () => emit('update:open', false);
-
-watch(
-    () => props.open,
-    (v) => document.body.classList.toggle('overflow-hidden', v),
-);
+const open = defineModel('open', { type: Boolean, default: false });
 </script>
 
 <template>
-    <Teleport to="body">
-        <Transition enter-active-class="transition-opacity duration-200" enter-from-class="opacity-0" leave-active-class="transition-opacity duration-150" leave-to-class="opacity-0">
-            <div v-if="open" class="fixed inset-0 z-50 bg-black/40" @click="close" />
-        </Transition>
-        <Transition enter-active-class="transition-transform duration-250 ease-out" enter-from-class="translate-y-full" leave-active-class="transition-transform duration-200 ease-in" leave-to-class="translate-y-full">
-            <div
-                v-if="open"
-                class="pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90dvh] max-w-lg flex-col rounded-t-3xl bg-white shadow-2xl"
-                role="dialog"
-                aria-modal="true"
-            >
+    <DrawerRoot v-model:open="open">
+        <DrawerPortal>
+            <DrawerOverlay class="fixed inset-0 z-50 bg-stone-950/50" />
+            <DrawerContent class="pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90dvh] max-w-lg flex-col rounded-t-2xl bg-white shadow-2xl">
+                <DrawerHandle class="mt-2.5 !h-1.5 !w-12 !bg-stone-300" />
                 <div class="flex items-center gap-2 px-4 pt-3 pb-2">
-                    <div class="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-stone-300" />
-                    <h2 class="mt-2 flex-1 text-base font-semibold">{{ title }}</h2>
-                    <button type="button" class="mt-2 flex size-9 items-center justify-center rounded-full text-stone-500 active:bg-stone-100" aria-label="Tutup" @click="close">
-                        <Icon name="x" class="size-5" />
+                    <div class="flex-1">
+                        <DrawerTitle class="text-lg font-semibold">{{ title }}</DrawerTitle>
+                        <DrawerDescription v-if="description" class="text-sm text-stone-600">{{ description }}</DrawerDescription>
+                    </div>
+                    <button
+                        type="button"
+                        class="flex size-11 items-center justify-center rounded-full bg-stone-100 text-stone-700 transition-colors active:bg-stone-200"
+                        aria-label="Tutup"
+                        @click="open = false"
+                    >
+                        <X class="size-5" aria-hidden="true" />
                     </button>
                 </div>
-                <div class="overflow-y-auto px-4 pb-4">
+                <div class="overflow-y-auto px-4 pb-5">
                     <slot />
                 </div>
-            </div>
-        </Transition>
-    </Teleport>
+            </DrawerContent>
+        </DrawerPortal>
+    </DrawerRoot>
 </template>

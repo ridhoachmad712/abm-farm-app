@@ -2,9 +2,11 @@
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import PageHeader from '../../Components/PageHeader.vue';
+import HeaderAction from '../../Components/HeaderAction.vue';
 import FilterChips from '../../Components/FilterChips.vue';
 import StatusBadge from '../../Components/StatusBadge.vue';
 import EmptyState from '../../Components/EmptyState.vue';
+import Btn from '../../Components/Btn.vue';
 import Icon from '../../Components/Icon.vue';
 import { num } from '../../lib/format';
 
@@ -23,9 +25,7 @@ const filters = [
     <Head title="Siklus & populasi" />
     <PageHeader title="Siklus & populasi" :subtitle="status === 'aktif' ? `Total ${num(total, 0)} ekor aktif` : null">
         <template #actions>
-            <Link href="/mutasi" class="flex size-10 items-center justify-center rounded-full text-stone-600 active:bg-stone-100" aria-label="Riwayat mutasi">
-                <Icon name="list" class="size-6" />
-            </Link>
+            <HeaderAction href="/mutasi" icon="list" label="Riwayat mutasi" />
         </template>
         <template #below>
             <FilterChips :options="filters" :current="status" />
@@ -33,43 +33,34 @@ const filters = [
     </PageHeader>
 
     <div class="flex flex-col gap-3 p-4">
-        <Link
-            v-for="c in cycles"
-            :key="c.id"
-            :href="`/siklus/${c.id}`"
-            class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70 active:bg-stone-50"
-        >
+        <Link v-for="c in cycles" :key="c.id" :href="`/siklus/${c.id}`" class="surface p-4 transition-colors active:bg-stone-50">
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                    <p class="font-semibold">{{ c.code }}</p>
-                    <p class="text-sm text-stone-500">{{ c.house }} · umur {{ c.age_weeks }} minggu</p>
+                    <p class="text-lg font-bold">{{ c.code }}</p>
+                    <p class="text-sm text-stone-600">{{ c.house }}, umur {{ c.age_weeks }} minggu</p>
                 </div>
                 <StatusBadge :status="c.status" />
             </div>
-            <div class="mt-3 grid grid-cols-3 gap-2 text-center">
-                <div class="rounded-xl bg-stone-50 py-2">
-                    <p class="text-lg font-bold">{{ num(c.population, 0) }}</p>
-                    <p class="text-[11px] text-stone-500">Populasi</p>
+            <dl class="mt-3 grid grid-cols-3 divide-x divide-stone-200 rounded-xl bg-stone-100 py-2 text-center">
+                <div>
+                    <dt class="text-xs text-stone-600">Populasi</dt>
+                    <dd class="text-lg font-bold tabular-nums">{{ num(c.population, 0) }}</dd>
                 </div>
-                <div class="rounded-xl bg-stone-50 py-2">
-                    <p class="text-lg font-bold">{{ num(c.dead, 0) }}</p>
-                    <p class="text-[11px] text-stone-500">Mati</p>
+                <div>
+                    <dt class="text-xs text-stone-600">Mati</dt>
+                    <dd class="text-lg font-bold tabular-nums">{{ num(c.dead, 0) }}</dd>
                 </div>
-                <div class="rounded-xl bg-stone-50 py-2">
-                    <p class="text-lg font-bold" :class="c.mortality_pct >= 5 ? 'text-red-600' : ''">{{ num(c.mortality_pct, 2) }}%</p>
-                    <p class="text-[11px] text-stone-500">Mortalitas</p>
+                <div>
+                    <dt class="text-xs text-stone-600">Mortalitas</dt>
+                    <dd class="text-lg font-bold tabular-nums" :class="c.mortality_pct >= 5 ? 'text-red-700' : ''">{{ num(c.mortality_pct, 2) }}%</dd>
                 </div>
-            </div>
+            </dl>
         </Link>
 
-        <EmptyState v-if="!cycles.length" icon="users" title="Belum ada siklus" text="Mulai dengan check-in ayam yang masuk kandang." />
+        <EmptyState v-if="!cycles.length" icon="users" title="Belum ada siklus" :text="can['kelola-siklus'] ? 'Mulai dengan check-in ayam yang masuk kandang.' : 'Supervisor akan mencatat check-in ayam yang masuk kandang.'" />
 
-        <Link
-            v-if="can['kelola-siklus']"
-            href="/siklus/baru"
-            class="flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 py-4 font-semibold text-stone-600 active:bg-stone-50"
-        >
+        <Btn v-if="can['kelola-siklus']" href="/siklus/baru" variant="secondary" block>
             <Icon name="plus" class="size-5" /> Check-in ayam
-        </Link>
+        </Btn>
     </div>
 </template>

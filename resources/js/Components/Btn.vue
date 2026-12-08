@@ -13,23 +13,23 @@ const props = defineProps({
 });
 
 const classes = computed(() => [
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100',
-    props.size === 'sm' ? 'h-9 px-3 text-sm' : 'h-12 px-5 text-base',
+    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:opacity-50',
+    props.size === 'sm' ? 'h-11 px-4 text-sm' : 'h-13 px-5 text-base',
     props.block && 'w-full',
     {
-        primary: 'bg-brand-500 text-white shadow-sm shadow-brand-500/30 active:bg-brand-600',
-        secondary: 'border border-stone-300 bg-white text-stone-800 active:bg-stone-50',
-        danger: 'bg-red-600 text-white active:bg-red-700',
-        'danger-soft': 'bg-red-50 text-red-700 active:bg-red-100',
-        success: 'bg-emerald-600 text-white active:bg-emerald-700',
-        ghost: 'text-stone-700 active:bg-stone-100',
+        primary: 'bg-brand-700 text-white active:bg-brand-800',
+        secondary: 'bg-white text-stone-800 ring-1 ring-stone-300 active:bg-stone-100',
+        danger: 'bg-red-700 text-white active:bg-red-800',
+        'danger-soft': 'bg-red-50 text-red-700 ring-1 ring-red-200 active:bg-red-100',
+        success: 'bg-emerald-700 text-white active:bg-emerald-800',
+        ghost: 'text-stone-700 active:bg-stone-200',
     }[props.variant],
 ]);
 </script>
 
 <template>
     <Link v-if="href" :href="href" :class="classes"><slot /></Link>
-    <button v-else :type="type" :class="classes" :disabled="disabled || loading">
+    <button v-else :type="type" :class="classes" :disabled="disabled || loading" :aria-busy="loading">
         <svg v-if="loading" class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" class="opacity-25" />
             <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />

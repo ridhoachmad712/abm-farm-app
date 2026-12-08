@@ -1,6 +1,10 @@
 <script setup>
 import Icon from './Icon.vue';
 
+/**
+ * Satu angka ringkas. Warna hanya dipakai bila angka itu memang menandai status
+ * (tone="danger" untuk kondisi yang perlu ditindak).
+ */
 defineProps({
     label: { type: String, required: true },
     value: { type: [String, Number], required: true },
@@ -11,12 +15,12 @@ defineProps({
 </script>
 
 <template>
-    <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70">
-        <div class="flex items-center gap-2 text-xs font-medium text-stone-500">
-            <Icon v-if="icon" :name="icon" class="size-4" />
+    <div class="surface p-4">
+        <p class="flex items-center gap-1.5 text-sm font-medium text-stone-600">
+            <Icon v-if="icon" :name="icon" class="size-4" :class="tone === 'danger' ? 'text-red-700' : 'text-stone-500'" />
             {{ label }}
-        </div>
-        <div class="mt-1 text-2xl font-bold tracking-tight" :class="{ 'text-red-600': tone === 'danger', 'text-emerald-700': tone === 'success' }">{{ value }}</div>
-        <div v-if="hint" class="mt-0.5 text-xs text-stone-500">{{ hint }}</div>
+        </p>
+        <p class="mt-1 text-2xl font-bold tabular-nums" :class="tone === 'danger' ? 'text-red-700' : 'text-stone-900'">{{ value }}</p>
+        <p v-if="hint" class="text-xs text-stone-600">{{ hint }}</p>
     </div>
 </template>

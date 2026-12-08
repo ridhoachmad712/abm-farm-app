@@ -31,18 +31,22 @@ const form = useForm({
     lines: props.usage?.lines?.map((l) => ({ ...l })) ?? [],
 });
 
-const target = ref({ population: props.usage?.population ?? null, total_kg: null, loading: false });
+const target = ref({ population: props.usage?.population ?? null, total_kg: null, loading: false, failed: false });
 
 async function loadTarget() {
     if (!form.usage_date) return;
     target.value.loading = true;
+    target.value.failed = false;
     const params = new URLSearchParams({ usage_date: form.usage_date });
     if (form.house_id) params.set('house_id', form.house_id);
     if (form.feed_formulation_id) params.set('feed_formulation_id', form.feed_formulation_id);
     try {
         const res = await fetch(`/pemakaian/target?${params}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
         const data = await res.json();
-        target.value = { population: data.population, total_kg: data.total_kg, loading: false };
+        target.value = { population: data.population, total_kg: data.total_kg, loading: false, failed: false };
         if (!form.feed_formulation_id && data.formulation) {
             form.feed_formulation_id = data.formulation.id; // memicu hitung ulang lewat watcher
             return;
@@ -50,6 +54,7 @@ async function loadTarget() {
         mergeTargets(data.lines);
     } catch {
         target.value.loading = false;
+        target.value.failed = true;
     }
 }
 
@@ -107,21 +112,26 @@ const submit = () => (editing.value ? form.put(`/pemakaian/${props.usage.id}`) :
             </div>
         </Card>
 
-        <div class="flex items-center gap-3 rounded-2xl bg-stone-900 p-4 text-white">
-            <Icon name="calculator" class="size-8 shrink-0 text-brand-200" />
+        <section class="surface flex items-center gap-3 bg-stone-50 p-4" aria-live="polite" aria-label="Target pakan">
+            <Icon name="calculator" class="size-7 shrink-0 text-stone-700" />
             <div class="flex-1 text-sm">
-                <p v-if="target.loading" class="text-white/70">Menghitung target…</p>
+                <p v-if="target.loading" class="text-stone-700">Menghitung target…</p>
+                <template v-else-if="target.failed">
+                    <p class="font-semibold text-red-700">Target gagal dihitung.</p>
+                    <p class="text-stone-700">Periksa koneksi, lalu coba lagi. Laporan tetap bisa diisi manual.</p>
+                </template>
                 <template v-else>
-                    <p><span class="text-white/70">Populasi acuan</span> <b>{{ target.population !== null ? num(target.population, 0) + ' ekor' : '-' }}</b></p>
-                    <p><span class="text-white/70">Target total</span> <b>{{ target.total_kg !== null ? qty(target.total_kg) : 'pilih formulasi' }}</b></p>
+                    <p><span class="text-stone-600">Populasi acuan</span> <b>{{ target.population !== null ? num(target.population, 0) + ' ekor' : '-' }}</b></p>
+                    <p><span class="text-stone-600">Target total</span> <b>{{ target.total_kg !== null ? qty(target.total_kg) : 'pilih formulasi' }}</b></p>
                 </template>
             </div>
-            <button type="button" class="rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold" @click="fillWithTarget">Isi = target</button>
-        </div>
+            <Btn v-if="target.failed" size="sm" variant="secondary" @click="loadTarget">Coba lagi</Btn>
+            <Btn v-else size="sm" variant="secondary" :disabled="target.loading || target.total_kg === null" @click="fillWithTarget">Isi sesuai target</Btn>
+        </section>
 
-        <p v-if="form.errors.lines" class="text-sm text-red-600">{{ form.errors.lines }}</p>
+        <p v-if="form.errors.lines" class="text-sm text-red-700">{{ form.errors.lines }}</p>
 
-        <div v-for="(line, i) in form.lines" :key="i" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70">
+        <div v-for="(line, i) in form.lines" :key="i" class="surface p-4">
             <div class="flex items-start gap-2">
                 <div class="flex-1">
                     <p v-if="line.target_quantity !== null" class="font-semibold">{{ itemById[line.feed_item_id]?.name }}</p>
@@ -133,9 +143,9 @@ const submit = () => (editing.value ? form.put(`/pemakaian/${props.usage.id}`) :
                         :error="form.errors[`lines.${i}.feed_item_id`]"
                         required
                     />
-                    <p v-if="line.target_quantity !== null" class="text-sm text-stone-500">Target {{ qty(line.target_quantity) }}</p>
+                    <p v-if="line.target_quantity !== null" class="text-sm text-stone-600">Target {{ qty(line.target_quantity) }}</p>
                 </div>
-                <button v-if="line.target_quantity === null" type="button" class="flex size-10 items-center justify-center rounded-full text-stone-400 active:bg-stone-100" aria-label="Hapus baris" @click="removeLine(i)">
+                <button v-if="line.target_quantity === null" type="button" class="flex size-11 items-center justify-center rounded-full text-stone-600 active:bg-stone-100" aria-label="Hapus baris" @click="removeLine(i)">
                     <Icon name="trash" class="size-5" />
                 </button>
             </div>
@@ -143,8 +153,8 @@ const submit = () => (editing.value ? form.put(`/pemakaian/${props.usage.id}`) :
                 <div class="flex-1">
                     <TextInput v-model="line.actual_quantity" label="Aktual" type="number" inputmode="decimal" step="0.001" min="0" suffix="kg" :error="form.errors[`lines.${i}.actual_quantity`]" required />
                 </div>
-                <div v-if="variance(line) !== null" class="mb-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold" :class="exceeds(line) ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'">
-                    {{ pct(variance(line)) }}
+                <div v-if="variance(line) !== null" class="mb-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold" :class="exceeds(line) ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-900'">
+                    Selisih {{ pct(variance(line)) }}
                 </div>
             </div>
             <div v-if="exceeds(line) || line.variance_note || form.errors[`lines.${i}.variance_note`]" class="mt-3">
@@ -159,19 +169,17 @@ const submit = () => (editing.value ? form.put(`/pemakaian/${props.usage.id}`) :
             </div>
         </div>
 
-        <button type="button" class="flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 py-3 font-semibold text-stone-600 active:bg-stone-50" @click="addLine">
-            <Icon name="plus" class="size-5" /> Tambah bahan lain
-        </button>
+        <Btn variant="secondary" block @click="addLine"><Icon name="plus" class="size-5" /> Tambah bahan lain</Btn>
 
         <TextArea v-model="form.notes" label="Catatan" :rows="2" :error="form.errors.notes" />
 
-        <div class="sticky bottom-24 z-10 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-stone-200 backdrop-blur">
+        <div class="sticky bottom-28 z-10 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-stone-200">
             <div class="mb-2 flex justify-between text-sm">
-                <span class="text-stone-500">Total aktual</span>
-                <b>{{ qty(totalActual) }}</b>
+                <span class="text-stone-600">Total aktual</span>
+                <b class="tabular-nums">{{ qty(totalActual) }}</b>
             </div>
             <Btn type="submit" block :loading="form.processing" :disabled="!form.lines.length">{{ editing ? 'Simpan perubahan' : 'Simpan sebagai draft' }}</Btn>
-            <p class="mt-1.5 text-center text-xs text-stone-500">Stok berkurang setelah laporan diposting.</p>
+            <p class="mt-1.5 text-center text-xs text-stone-600">Stok berkurang setelah laporan diposting.</p>
         </div>
     </form>
 </template>

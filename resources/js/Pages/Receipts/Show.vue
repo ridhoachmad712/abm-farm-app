@@ -1,7 +1,8 @@
 <script setup>
 import { ref } from 'vue';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import PageHeader from '../../Components/PageHeader.vue';
+import HeaderAction from '../../Components/HeaderAction.vue';
 import Card from '../../Components/Card.vue';
 import StatusBadge from '../../Components/StatusBadge.vue';
 import BottomSheet from '../../Components/BottomSheet.vue';
@@ -24,9 +25,7 @@ const doCancel = () => cancelForm.post(`/penerimaan/${props.receipt.id}/batal`, 
     <Head :title="receipt.number" />
     <PageHeader :title="date(receipt.date)" :subtitle="`${receipt.number} · ${receipt.vendor ?? 'Tanpa vendor'}`" back="/penerimaan">
         <template #actions>
-            <Link v-if="permissions.edit" :href="`/penerimaan/${receipt.id}/ubah`" class="flex size-10 items-center justify-center rounded-full text-stone-600 active:bg-stone-100" aria-label="Ubah">
-                <Icon name="pencil" class="size-5" />
-            </Link>
+            <HeaderAction v-if="permissions.edit" :href="`/penerimaan/${receipt.id}/ubah`" icon="pencil" label="Ubah penerimaan" />
         </template>
     </PageHeader>
 
@@ -48,11 +47,11 @@ const doCancel = () => cancelForm.post(`/penerimaan/${props.receipt.id}/batal`, 
             <p v-if="receipt.notes" class="mt-3 text-sm text-stone-600">{{ receipt.notes }}</p>
         </Card>
 
-        <div v-for="l in receipt.lines" :key="l.id" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70">
+        <div v-for="l in receipt.lines" :key="l.id" class="surface p-4">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <p class="font-semibold">{{ l.item }}</p>
-                    <p class="text-sm text-stone-500">{{ qty(l.quantity, l.unit) }} × {{ rp(l.unit_price) }}<span v-if="l.extra_cost"> + {{ rp(l.extra_cost) }}</span></p>
+                    <p class="text-sm text-stone-600">{{ qty(l.quantity, l.unit) }} × {{ rp(l.unit_price) }}<span v-if="l.extra_cost"> + {{ rp(l.extra_cost) }}</span></p>
                 </div>
                 <p class="font-bold">{{ rp(l.line_total || l.quantity * l.unit_price + l.extra_cost) }}</p>
             </div>
@@ -67,15 +66,15 @@ const doCancel = () => cancelForm.post(`/penerimaan/${props.receipt.id}/batal`, 
         </div>
     </div>
 
-    <BottomSheet :open="sheet === 'posting'" title="Posting penerimaan?" @update:open="sheet = null">
+    <BottomSheet :open="sheet === 'posting'" title="Posting penerimaan?" @update:open="(v) => !v && (sheet = null)">
         <p class="text-sm text-stone-600">Setiap baris menjadi batch FIFO dengan harganya sendiri dan stok bertambah. Setelah diposting, dokumen tidak dapat diubah.</p>
         <div class="mt-4 grid grid-cols-2 gap-3">
-            <Btn variant="secondary" @click="sheet = null">Batal</Btn>
+            <Btn variant="secondary" @click="sheet = null">Kembali</Btn>
             <Btn variant="success" :loading="posting" @click="doPost">Ya, posting</Btn>
         </div>
     </BottomSheet>
 
-    <BottomSheet :open="sheet === 'batal'" title="Batalkan penerimaan" @update:open="sheet = null">
+    <BottomSheet :open="sheet === 'batal'" title="Batalkan penerimaan" @update:open="(v) => !v && (sheet = null)">
         <form class="flex flex-col gap-4" @submit.prevent="doCancel">
             <p class="text-sm text-stone-600">Dokumen tidak dihapus. Penerimaan yang batch-nya sudah terpakai tidak dapat dibatalkan.</p>
             <TextArea v-model="cancelForm.reason" label="Alasan pembatalan" :error="cancelForm.errors.reason" required />

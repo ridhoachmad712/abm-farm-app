@@ -3,12 +3,12 @@ defineProps({ title: { type: String, default: null }, padded: { type: Boolean, d
 </script>
 
 <template>
-    <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200/70">
+    <section class="surface overflow-hidden">
         <div v-if="title || $slots.action" class="flex items-center justify-between px-4 pt-4">
-            <h2 class="text-sm font-semibold text-stone-500">{{ title }}</h2>
+            <h2 class="text-base font-semibold text-stone-900">{{ title }}</h2>
             <slot name="action" />
         </div>
-        <div :class="padded ? 'p-4' : ''">
+        <div :class="padded ? 'p-4' : 'pt-1'">
             <slot />
         </div>
     </section>

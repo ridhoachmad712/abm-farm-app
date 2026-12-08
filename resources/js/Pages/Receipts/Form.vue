@@ -48,14 +48,14 @@ const submit = () => (editing.value ? form.put(`/penerimaan/${props.receipt.id}`
             </div>
         </Card>
 
-        <p v-if="form.errors.lines" class="text-sm text-red-600">{{ form.errors.lines }}</p>
+        <p v-if="form.errors.lines" class="text-sm text-red-700">{{ form.errors.lines }}</p>
 
-        <div v-for="(line, i) in form.lines" :key="i" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70">
+        <div v-for="(line, i) in form.lines" :key="i" class="surface p-4">
             <div class="flex items-start gap-2">
                 <div class="flex-1">
                     <SelectInput v-model="line.feed_item_id" :label="`Bahan ${i + 1}`" :options="availableItems(line.feed_item_id)" placeholder="Pilih bahan" :error="form.errors[`lines.${i}.feed_item_id`]" required />
                 </div>
-                <button v-if="form.lines.length > 1" type="button" class="mt-7 flex size-10 items-center justify-center rounded-full text-stone-400 active:bg-stone-100" aria-label="Hapus" @click="form.lines.splice(i, 1)">
+                <button v-if="form.lines.length > 1" type="button" class="mt-7 flex size-11 items-center justify-center rounded-full text-stone-600 active:bg-stone-100" :aria-label="`Hapus bahan ${i + 1}`" @click="form.lines.splice(i, 1)">
                     <Icon name="trash" class="size-5" />
                 </button>
             </div>
@@ -64,21 +64,19 @@ const submit = () => (editing.value ? form.put(`/penerimaan/${props.receipt.id}`
                 <TextInput v-model="line.unit_price" label="Harga/kg" type="number" inputmode="decimal" min="0" prefix="Rp" :error="form.errors[`lines.${i}.unit_price`]" required />
             </div>
             <div class="mt-3">
-                <TextInput v-model="line.extra_cost" label="Biaya tambahan" type="number" inputmode="decimal" min="0" prefix="Rp" hint="Ongkir/bongkar; masuk ke biaya per kg." :error="form.errors[`lines.${i}.extra_cost`]" />
+                <TextInput v-model="line.extra_cost" label="Biaya tambahan" type="number" inputmode="decimal" min="0" prefix="Rp" hint="Ongkir atau bongkar muat, ikut dihitung ke biaya per kg." :error="form.errors[`lines.${i}.extra_cost`]" />
             </div>
             <p class="mt-2 text-right text-sm text-stone-600">Subtotal <b>{{ rp(lineTotal(line)) }}</b></p>
         </div>
 
-        <button type="button" class="flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 py-3 font-semibold text-stone-600 active:bg-stone-50" @click="form.lines.push(blankLine())">
-            <Icon name="plus" class="size-5" /> Tambah bahan
-        </button>
+        <Btn variant="secondary" block @click="form.lines.push(blankLine())"><Icon name="plus" class="size-5" /> Tambah bahan</Btn>
 
         <TextArea v-model="form.notes" label="Catatan" :rows="2" :error="form.errors.notes" />
 
-        <div class="sticky bottom-24 z-10 rounded-2xl bg-white/95 p-3 shadow-lg ring-1 ring-stone-200 backdrop-blur">
-            <div class="mb-2 flex justify-between text-sm"><span class="text-stone-500">Total nilai</span><b>{{ rp(total) }}</b></div>
+        <div class="sticky bottom-28 z-10 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-stone-200">
+            <div class="mb-2 flex justify-between text-sm"><span class="text-stone-600">Total nilai</span><b class="tabular-nums">{{ rp(total) }}</b></div>
             <Btn type="submit" block :loading="form.processing">{{ editing ? 'Simpan perubahan' : 'Simpan sebagai draft' }}</Btn>
-            <p class="mt-1.5 text-center text-xs text-stone-500">Stok bertambah setelah penerimaan diposting.</p>
+            <p class="mt-1.5 text-center text-xs text-stone-600">Stok bertambah setelah penerimaan diposting.</p>
         </div>
     </form>
 </template>

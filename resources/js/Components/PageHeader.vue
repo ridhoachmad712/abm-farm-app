@@ -10,16 +10,21 @@ defineProps({
 </script>
 
 <template>
-    <header class="pt-safe sticky top-0 z-30 border-b border-stone-200/70 bg-white/95 backdrop-blur">
-        <div class="flex min-h-14 items-center gap-2 px-3 py-2">
-            <Link v-if="back" :href="back" class="-ml-1 flex size-10 items-center justify-center rounded-full text-stone-700 active:bg-stone-100" aria-label="Kembali">
-                <Icon name="chevron-left" class="size-6" />
+    <header class="pt-safe sticky top-0 z-30 border-b border-stone-200 bg-stone-100">
+        <div class="flex min-h-16 items-center gap-3 px-4 py-2.5">
+            <Link
+                v-if="back"
+                :href="back"
+                class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-stone-700 ring-1 ring-stone-200 transition-colors active:bg-stone-100"
+                aria-label="Kembali"
+            >
+                <Icon name="chevron-left" class="size-5" :stroke-width="2.5" />
             </Link>
-            <div class="min-w-0 flex-1" :class="{ 'pl-1': !back }">
-                <h1 class="truncate text-lg font-semibold leading-tight">{{ title }}</h1>
-                <p v-if="subtitle" class="truncate text-xs text-stone-500">{{ subtitle }}</p>
+            <div class="min-w-0 flex-1">
+                <h1 class="truncate text-xl leading-tight font-bold">{{ title }}</h1>
+                <p v-if="subtitle" class="truncate text-sm text-stone-600">{{ subtitle }}</p>
             </div>
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-2">
                 <slot name="actions" />
             </div>
         </div>

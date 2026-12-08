@@ -1,7 +1,8 @@
 <script setup>
 import { ref } from 'vue';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import PageHeader from '../../Components/PageHeader.vue';
+import HeaderAction from '../../Components/HeaderAction.vue';
 import Card from '../../Components/Card.vue';
 import StatusBadge from '../../Components/StatusBadge.vue';
 import BottomSheet from '../../Components/BottomSheet.vue';
@@ -25,9 +26,7 @@ const doCancel = () => cancelForm.post(`/pemakaian/${props.usage.id}/batal`, { p
     <Head :title="usage.number" />
     <PageHeader :title="date(usage.date)" :subtitle="`${usage.number} · ${usage.house ?? 'Seluruh peternakan'}`" back="/pemakaian">
         <template #actions>
-            <Link v-if="permissions.edit" :href="`/pemakaian/${usage.id}/ubah`" class="flex size-10 items-center justify-center rounded-full text-stone-600 active:bg-stone-100" aria-label="Ubah">
-                <Icon name="pencil" class="size-5" />
-            </Link>
+            <HeaderAction v-if="permissions.edit" :href="`/pemakaian/${usage.id}/ubah`" icon="pencil" label="Ubah laporan" />
         </template>
     </PageHeader>
 
@@ -49,20 +48,22 @@ const doCancel = () => cancelForm.post(`/pemakaian/${props.usage.id}/batal`, { p
             <p v-if="usage.notes" class="mt-3 text-sm text-stone-600">{{ usage.notes }}</p>
         </Card>
 
-        <div v-for="l in usage.lines" :key="l.id" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/70">
+        <div v-for="l in usage.lines" :key="l.id" class="surface p-4">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <p class="font-semibold">{{ l.item }}</p>
-                    <p class="text-sm text-stone-500">Target {{ l.target !== null ? qty(l.target, l.unit) : '-' }}</p>
+                    <p class="text-sm text-stone-600">Target {{ l.target !== null ? qty(l.target, l.unit) : '-' }}</p>
                 </div>
                 <div class="text-right">
-                    <p class="text-lg font-bold">{{ qty(l.actual, l.unit) }}</p>
-                    <p v-if="l.variance_pct !== null" class="text-sm font-semibold" :class="Math.abs(l.variance_pct) > tolerance ? 'text-red-600' : 'text-emerald-700'">{{ pct(l.variance_pct) }}</p>
+                    <p class="text-lg font-bold tabular-nums">{{ qty(l.actual, l.unit) }}</p>
+                    <p v-if="l.variance_pct !== null" class="text-sm font-semibold" :class="Math.abs(l.variance_pct) > tolerance ? 'text-red-700' : 'text-emerald-700'">
+                        Selisih {{ pct(l.variance_pct) }}
+                    </p>
                 </div>
             </div>
             <p v-if="l.variance_note" class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ l.variance_note }}</p>
-            <div v-if="l.allocations.length" class="mt-3 border-t border-stone-100 pt-3">
-                <p class="mb-1.5 text-xs font-semibold text-stone-500 uppercase">Alokasi batch FIFO</p>
+            <div v-if="l.allocations.length" class="mt-3 border-t border-stone-200 pt-3">
+                <p class="mb-1.5 text-sm font-semibold text-stone-700">Alokasi batch FIFO</p>
                 <div v-for="a in l.allocations" :key="a.batch" class="flex justify-between py-0.5 text-sm">
                     <span class="text-stone-600">{{ a.batch }}</span>
                     <span>{{ qty(a.quantity, l.unit) }} × {{ rp(a.unit_cost) }} = <b>{{ rp(a.cost) }}</b></span>
@@ -76,15 +77,15 @@ const doCancel = () => cancelForm.post(`/pemakaian/${props.usage.id}/batal`, { p
         </div>
     </div>
 
-    <BottomSheet :open="sheet === 'posting'" title="Posting pemakaian?" @update:open="sheet = null">
+    <BottomSheet :open="sheet === 'posting'" title="Posting pemakaian?" @update:open="(v) => !v && (sheet = null)">
         <p class="text-sm text-stone-600">Stok akan dikurangi dari batch tertua (FIFO) dan biaya konsumsi dihitung. Setelah diposting, laporan tidak dapat diubah. Ditolak bila stok tidak cukup.</p>
         <div class="mt-4 grid grid-cols-2 gap-3">
-            <Btn variant="secondary" @click="sheet = null">Batal</Btn>
+            <Btn variant="secondary" @click="sheet = null">Kembali</Btn>
             <Btn variant="success" :loading="posting" @click="doPost">Ya, posting</Btn>
         </div>
     </BottomSheet>
 
-    <BottomSheet :open="sheet === 'batal'" title="Batalkan pemakaian" @update:open="sheet = null">
+    <BottomSheet :open="sheet === 'batal'" title="Batalkan pemakaian" @update:open="(v) => !v && (sheet = null)">
         <form class="flex flex-col gap-4" @submit.prevent="doCancel">
             <p class="text-sm text-stone-600">Dokumen tidak dihapus. Statusnya menjadi Dibatalkan{{ usage.status === 'diposting' ? ' dan stok dikembalikan ke batch asal' : '' }}.</p>
             <TextArea v-model="cancelForm.reason" label="Alasan pembatalan" :error="cancelForm.errors.reason" required />

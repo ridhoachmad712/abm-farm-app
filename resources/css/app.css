@@ -1,8 +1,22 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @source '../js/**/*.vue';
 @source '../views/**/*.blade.php';
 
+/*
+ * Arah desain ABM Farm (alat kerja harian di kandang dan gudang, bukan halaman promosi).
+ * Dial: ENERGY 1, RHYTHM 1, MOTION 1 (tenang, fungsional).
+ *
+ * - Warna inti: netral stone + oranye brand. Aksen: brand-700 (aksi utama, penanda menu aktif).
+ *   Teks putih hanya di atas brand-700 ke atas (kontras >= 4.5:1); brand-500/600 terlalu terang untuk teks putih.
+ * - Warna status hanya untuk status nyata: merah = bahaya/kematian/stok menipis, hijau = selesai/diposting,
+ *   kuning = menunggu (draft). Tidak ada warna dekoratif.
+ * - Tanpa gradien. Efek kaca hanya di navigasi bawah. Bayangan hanya untuk elemen yang melayang
+ *   (navigasi bawah, tombol lapor, lembar bawah, bilah simpan); kartu biasa datar dengan garis tepi.
+ * - Radius: kartu 16px (rounded-2xl), kontrol 12px (rounded-xl), chip filter & avatar bulat penuh.
+ * - Target sentuh minimal 44px. Ikon: Lucide, dipilih karena garisnya jelas dan seragam di layar kecil.
+ */
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
@@ -13,10 +27,57 @@
     --color-brand-500: oklch(76.9% 0.188 70.08);
     --color-brand-600: oklch(66.6% 0.179 58.318);
     --color-brand-700: oklch(55.5% 0.163 48.998);
+    --color-brand-800: oklch(47.3% 0.137 46.201);
     --color-brand-900: oklch(41.4% 0.112 45.904);
 }
 
+/* Token warna untuk komponen shadcn-vue (Components/ui). */
+:root {
+    --radius: 1rem;
+    --background: var(--color-stone-100);
+    --foreground: var(--color-stone-900);
+    --card: #fff;
+    --card-foreground: var(--color-stone-900);
+    --primary: var(--color-brand-700);
+    --primary-foreground: #fff;
+    --secondary: var(--color-stone-100);
+    --secondary-foreground: var(--color-stone-800);
+    --muted: var(--color-stone-100);
+    --muted-foreground: var(--color-stone-600);
+    --accent: var(--color-brand-50);
+    --accent-foreground: var(--color-brand-900);
+    --destructive: var(--color-red-700);
+    --border: var(--color-stone-200);
+    --input: var(--color-stone-300);
+    --ring: var(--color-brand-700);
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+}
+
 @layer base {
+    *,
+    ::before,
+    ::after {
+        border-color: var(--border);
+    }
+
     html {
         -webkit-tap-highlight-color: transparent;
     }
@@ -32,6 +93,42 @@
         /* 16px mencegah iOS memperbesar layar saat input difokuskan */
         font-size: 16px;
     }
+
+    a[href],
+    button:not(:disabled),
+    select:not(:disabled),
+    [role='switch'],
+    summary {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+        cursor: not-allowed;
+    }
+
+    /* Penanda fokus keyboard yang selalu terlihat. */
+    :focus-visible {
+        outline: 2px solid var(--color-brand-700);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* Permukaan kartu standar: datar, garis tepi tipis. */
+@utility surface {
+    @apply rounded-2xl bg-white ring-1 ring-stone-200;
 }
 
 @utility pb-safe {
