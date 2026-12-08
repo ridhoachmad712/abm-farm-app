@@ -3,7 +3,7 @@
 Sistem manajemen peternakan ayam petelur. Acuan kebutuhan: dokumen
 *ABM Farm Solution – Acuan Perancangan* v1.0.
 
-**Stack:** Laravel 13 · Filament 4 · PostgreSQL (dev sementara SQLite) · PHP 8.3
+**Stack:** Laravel 13 (backend) · Inertia 3 + Vue 3 + Tailwind 4 (aplikasi web gaya HP / PWA) · PostgreSQL (dev sementara SQLite) · PHP 8.3
 
 ## Yang sudah ada (potongan pertama Fase 1)
 

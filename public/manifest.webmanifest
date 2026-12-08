@@ -1,0 +1,17 @@
+{
+    "name": "ABM Farm Solution",
+    "short_name": "ABM Farm",
+    "description": "Pencatatan populasi dan pakan peternakan ayam petelur",
+    "lang": "id",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#f5f5f4",
+    "theme_color": "#d97706",
+    "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+        { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    ]
+}

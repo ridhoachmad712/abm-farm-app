@@ -2,16 +2,13 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasColor;
-use Filament\Support\Contracts\HasLabel;
-
-enum DocumentStatus: string implements HasColor, HasLabel
+enum DocumentStatus: string
 {
     case Draft = 'draft';
     case Posted = 'diposting';
     case Cancelled = 'dibatalkan';
 
-    public function getLabel(): string
+    public function label(): string
     {
         return match ($this) {
             self::Draft => 'Draft',
@@ -20,7 +17,7 @@ enum DocumentStatus: string implements HasColor, HasLabel
         };
     }
 
-    public function getColor(): string
+    public function color(): string
     {
         return match ($this) {
             self::Draft => 'gray',

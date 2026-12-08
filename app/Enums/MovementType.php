@@ -2,10 +2,7 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasColor;
-use Filament\Support\Contracts\HasLabel;
-
-enum MovementType: string implements HasColor, HasLabel
+enum MovementType: string
 {
     case Masuk = 'masuk';
     case Mati = 'mati';
@@ -14,7 +11,7 @@ enum MovementType: string implements HasColor, HasLabel
     case PindahKeluar = 'pindah_keluar';
     case KeluarLain = 'keluar_lain';
 
-    public function getLabel(): string
+    public function label(): string
     {
         return match ($this) {
             self::Masuk => 'Ayam masuk',
@@ -26,7 +23,7 @@ enum MovementType: string implements HasColor, HasLabel
         };
     }
 
-    public function getColor(): string
+    public function color(): string
     {
         return match ($this) {
             self::Masuk, self::PindahMasuk => 'success',
@@ -49,9 +46,9 @@ enum MovementType: string implements HasColor, HasLabel
     public static function manualOptions(): array
     {
         return [
-            self::Mati->value => self::Mati->getLabel(),
-            self::Afkir->value => self::Afkir->getLabel(),
-            self::KeluarLain->value => self::KeluarLain->getLabel(),
+            self::Mati->value => self::Mati->label(),
+            self::Afkir->value => self::Afkir->label(),
+            self::KeluarLain->value => self::KeluarLain->label(),
         ];
     }
 }
